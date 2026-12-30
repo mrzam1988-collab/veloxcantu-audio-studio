@@ -199,6 +199,48 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
   box-shadow:0 12px 32px rgba(0,0,0,.65);text-align:center}
 #nameToast.show{display:block}
 
+/* OWNER-AI-CSS-START */
+#panel-owner-ai{display:none;border-color:var(--accent);box-shadow:0 0 0 1px rgba(143,179,217,.22) inset}
+#panel-owner-ai.open{display:block}
+.owner-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.owner-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0a0e18;color:var(--muted)}
+.owner-badge.live{border-color:var(--ok);color:var(--ok);background:rgba(87,171,90,.12)}
+.owner-key-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.owner-key-row input[type=password]{flex:1 1 220px;min-width:180px}
+.owner-out{width:100%;min-height:170px;background:#070a11;border:1px solid var(--line);border-radius:12px;
+  color:var(--text);padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+.btn.danger{background:rgba(229,83,75,.16);color:#ff9b96;border:1px solid rgba(229,83,75,.55)}
+.btn.danger:hover:not(:disabled){background:rgba(229,83,75,.28)}
+
+/* Owner mux: image/video + audio joiner (private, local only) */
+.owner-mux{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.owner-mux h3{margin:0 0 4px;color:var(--accent2);font-size:19px}
+.owner-mux .step{font-weight:800;color:var(--accent2);margin:16px 0 6px}
+.mux-seg{display:flex;gap:8px;flex-wrap:wrap}
+.mux-seg button{flex:1 1 100px;min-height:48px;border-radius:12px;border:1px solid var(--line);
+  background:#0a0e18;color:var(--muted);font-weight:800;padding:8px 6px}
+.mux-seg button.on{background:var(--accent);color:#080d16;border-color:var(--accent)}
+.mux-src{display:flex;gap:8px;flex-wrap:wrap}
+.mux-src label{flex:1 1 150px;display:flex;align-items:center;gap:9px;background:#0a0e18;
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+.mux-src input{width:22px;height:22px;accent-color:var(--accent)}
+.mux-stage{margin:14px auto 4px;max-width:340px;background:#05070c;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden}
+.mux-stage canvas{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:#05070c}
+.mux-info{color:var(--muted);font-size:14px;line-height:1.6;word-break:break-word}
+.mux-big{width:100%;min-height:56px;font-size:17px;margin-top:12px}
+.mux-progress{height:12px;background:#0a0e18;border:1px solid var(--line);border-radius:999px;
+  overflow:hidden;margin-top:12px;display:none}
+.mux-progress.show{display:block}
+.mux-progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.owner-mux details{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#0a0e18}
+.owner-mux summary{cursor:pointer;font-weight:800;color:var(--muted);min-height:36px}
+.mux-result{display:none;margin-top:14px}
+.mux-result.show{display:block}
+.mux-result video{display:block;width:100%;max-height:52vh;background:#000;border-radius:12px;border:1px solid var(--line)}
+/* OWNER-AI-CSS-END */
+
 /* song report */
 .report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
 .report-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
@@ -225,7 +267,7 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
 
 <div class="testing-bar" id="testingBar" role="banner">
   <span class="testing-pill">Under Testing</span>
-  <span class="testing-text" data-en="Test build — local processing only, no file is uploaded anywhere." data-bn="পরীক্ষামূলক সংস্করণ — সব কাজ তোমার যন্ত্রেই হয়, কোনো ফাইল কোথাও পাঠানো হয় না।">Test build — local processing only, no file is uploaded anywhere.</span>
+  <span class="testing-text" data-en="Test build — local processing; only the private Owner tool sends a compressed preview with your own key." data-bn="পরীক্ষামূলক সংস্করণ — সব কাজ তোমার যন্ত্রেই হয়, কোনো ফাইল কোথাও পাঠানো হয় না।">Test build — local processing; only the private Owner tool sends a compressed preview with your own key.</span>
   <button type="button" class="testing-close" id="dismissBannerBtn" aria-label="Dismiss banner" title="Dismiss">×</button>
 </div>
 
@@ -640,11 +682,145 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
     <div class="status" id="reportStatus"></div>
   </section>
 
+<!-- OWNER-AI-HTML-START -->
+  <section class="card" id="panel-owner-ai" aria-label="Owner AI Lab">
+    <div class="owner-head">
+      <h2 style="margin:0" data-en="Owner AI Lab (Private · RAM-Only)" data-bn="ওনার AI ল্যাব (প্রাইভেট · RAM-Only)">Owner AI Lab (Private · RAM-Only)</h2>
+      <div class="row">
+        <span class="owner-badge" id="ownerKeyBadge" data-en="No Key (RAM Empty)" data-bn="কোনো Key নেই (RAM খালি)">No Key (RAM Empty)</span>
+        <button class="btn dark small" id="ownerHideBtn" type="button" data-en="Hide" data-bn="লুকাও">Hide</button>
+      </div>
+    </div>
+    <p class="desc" data-en="For your personal lyrics audit, auto FX mixing &amp; cover video making only. Key stays strictly in browser RAM — never saved to code, storage, or cookies. Tap Delete Key when done." data-bn="শুধু তোমার নিজের লিরিক্স অডিট, অটো FX মিক্সিং ও কভার ভিডিও বানানোর জন্য। Key শুধু ব্রাউজারের RAM-এ থাকে — কোড, স্টোরেজ বা কুকিতে সেভ হয় না। কাজ শেষে Delete Key চাপো।">For your personal lyrics audit, auto FX mixing &amp; cover video making only. Key stays strictly in browser RAM — never saved to code, storage, or cookies. Tap Delete Key when done.</p>
+
+    <div class="owner-key-row">
+      <input type="password" id="ownerApiKeyInput" autocomplete="off" spellcheck="false" placeholder="Paste restricted Gemini API Key (RAM-only)">
+      <button class="btn small" id="ownerUseKeyBtn" type="button" data-en="Use Key" data-bn="Key চালু করো">Use Key</button>
+      <button class="btn danger small" id="ownerDelKeyBtn" type="button" disabled data-en="Delete Key" data-bn="Key ডিলিট করো">Delete Key</button>
+      <button class="btn dark small" id="ownerTestKeyBtn" type="button" disabled data-en="Test Key" data-bn="Key চেক করো">Test Key</button>
+    </div>
+
+    <div class="grid2" style="margin-top:6px">
+      <div>
+        <label class="f" data-en="Gemini Model" data-bn="Gemini মডেল">Gemini Model</label>
+        <select id="ownerModelSelect" style="width:100%">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Fast · Low Quota)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Audit)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="custom">Custom Model ID…</option>
+        </select>
+      </div>
+      <div id="ownerCustomModelWrap" style="display:none">
+        <label class="f" data-en="Custom Model ID" data-bn="কাস্টম মডেল ID">Custom Model ID</label>
+        <input type="text" id="ownerCustomModel" placeholder="e.g. gemini-2.5-flash" style="width:100%">
+      </div>
+    </div>
+
+    <label class="f" data-en="Original Lyrics (paste here for Lyrics Audit, Cut Plan &amp; Fix Prompt)" data-bn="আসল লিরিক্স (লিরিক্স অডিট, কাট প্ল্যান ও ফিক্স প্রম্পটের জন্য এখানে বসাও)">Original Lyrics (paste here for Lyrics Audit, Cut Plan &amp; Fix Prompt)</label>
+    <textarea id="ownerLyrics" rows="6" placeholder="[Verse 1]&#10;Paste your exact original lyrics here…"></textarea>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="ownerAuditBtn" type="button" disabled data-en="1. Lyrics Audit" data-bn="১. লিরিক্স অডিট">1. Lyrics Audit</button>
+      <button class="btn" id="ownerAutoFxBtn" type="button" disabled data-en="2. Auto FX Mix" data-bn="২. অটো FX মিক্স">2. Auto FX Mix</button>
+      <button class="btn ghost" id="ownerApplyFxBtn" type="button" disabled data-en="Apply AI FX to Studio" data-bn="AI FX স্টুডিওতে বসাও">Apply AI FX to Studio</button>
+      <button class="btn dark" id="ownerCutPlanBtn" type="button" disabled data-en="3. Cut / Join Plan" data-bn="৩. কাট / জোড়া প্ল্যান">3. Cut / Join Plan</button>
+      <button class="btn dark" id="ownerFixPromptBtn" type="button" disabled data-en="4. Fix Prompt" data-bn="৪. ফিক্স প্রম্পট">4. Fix Prompt</button>
+    </div>
+
+    <div class="status" id="ownerStatus"></div>
+
+    <label class="f" data-en="AI Output (Ready to copy)" data-bn="AI আউটপুট (কপি করার জন্য প্রস্তুত)">AI Output (Ready to copy)</label>
+    <textarea id="ownerOutput" class="owner-out" readonly placeholder="Results will appear here…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn dark small" id="ownerCopyOutBtn" type="button" disabled data-en="Copy Output" data-bn="আউটপুট কপি করো">Copy Output</button>
+      <button class="btn dark small" id="ownerClearOutBtn" type="button" disabled data-en="Clear Output" data-bn="আউটপুট মুছো">Clear Output</button>
+    </div>
+
+    <!-- Owner mux: image/video + audio joiner. Private only: deleting the
+         OWNER-AI blocks (or OWNER_AI_SECTION=false) removes this tool too.
+         100% local: files never leave the browser, no API key needed. -->
+    <div class="owner-mux" id="ownerMux">
+      <h3 data-en="5. Image / Video + Song Joiner" data-bn="৫. ছবি/ভিডিও + গান জোড়া দাও">5. Image / Video + Song Joiner</h3>
+      <p class="desc" data-en="Pick a cover image or a video, pick the song, tap one button — the video is made right here on your phone and downloaded. Nothing is uploaded, no key needed. It records in real time, so a 4-minute song takes about 4 minutes; keep this tab open." data-bn="কভার ছবি বা ভিডিও বাছো, গান বাছো, এক বোতাম চাপো — ভিডিওটা তোমার ফোনেই তৈরি হয়ে নেমে যাবে। কোথাও আপলোড হয় না, Key-ও লাগে না। আসল সময়ে তৈরি হয়, তাই ৪ মিনিটের গানে প্রায় ৪ মিনিট লাগবে; এই ট্যাবটা খোলা রাখো।">Pick a cover image or a video, pick the song, tap one button — the video is made right here on your phone and downloaded. Nothing is uploaded, no key needed. It records in real time, so a 4-minute song takes about 4 minutes; keep this tab open.</p>
+
+      <div class="step" data-en="Step 1 · Cover image or video" data-bn="ধাপ ১ · কভার ছবি বা ভিডিও বাছো">Step 1 · Cover image or video</div>
+      <input type="file" id="ownerMuxVisual" accept="image/*,video/*">
+      <div class="mux-info" id="ownerMuxVisualInfo"></div>
+
+      <div class="step" data-en="Step 2 · Song" data-bn="ধাপ ২ · গান বাছো">Step 2 · Song</div>
+      <div class="mux-src" role="radiogroup" aria-label="Song source">
+        <label><input type="radio" name="ownerMuxSrc" id="ownerMuxSrcMain" value="main" checked><span data-en="Studio song (loaded above)" data-bn="স্টুডিওর গানটা (উপরে লোড করা)">Studio song (loaded above)</span></label>
+        <label><input type="radio" name="ownerMuxSrc" id="ownerMuxSrcFile" value="file"><span data-en="Separate audio file" data-bn="আলাদা অডিও ফাইল">Separate audio file</span></label>
+      </div>
+      <div id="ownerMuxAudioWrap" style="display:none">
+        <input type="file" id="ownerMuxAudio" accept="audio/*">
+        <div class="mux-info" id="ownerMuxAudioInfo"></div>
+      </div>
+
+      <div class="step" data-en="Step 3 · Size" data-bn="ধাপ ৩ · সাইজ বাছো">Step 3 · Size</div>
+      <div class="mux-seg" id="ownerMuxRatio">
+        <button type="button" data-ratio="9:16" class="on" data-en="Reel · 9:16" data-bn="রিল · ৯:১৬">Reel · 9:16</button>
+        <button type="button" data-ratio="16:9" data-en="YouTube · 16:9" data-bn="ইউটিউব · ১৬:৯">YouTube · 16:9</button>
+        <button type="button" data-ratio="1:1" data-en="Square · 1:1" data-bn="চৌকো · ১:১">Square · 1:1</button>
+      </div>
+
+      <div class="mux-stage"><canvas id="ownerMuxCanvas" width="720" height="1280"></canvas></div>
+
+      <button class="btn ghost mux-big" id="ownerMuxPreviewBtn" type="button" disabled data-en="▶ Preview" data-bn="▶ প্রিভিউ দেখো">▶ Preview</button>
+      <button class="btn mux-big" id="ownerMuxExportBtn" type="button" disabled data-en="⬇ Make video &amp; download" data-bn="⬇ ভিডিও বানিয়ে নামাও">⬇ Make video &amp; download</button>
+      <button class="btn danger mux-big" id="ownerMuxCancelBtn" type="button" style="display:none" data-en="✕ Stop making" data-bn="✕ বানানো থামাও">✕ Stop making</button>
+      <div class="mux-progress" id="ownerMuxProgress"><i id="ownerMuxProgressBar"></i></div>
+      <div class="status" id="ownerMuxStatus"></div>
+
+      <div class="mux-result" id="ownerMuxResult">
+        <video id="ownerMuxResultVideo" controls playsinline></video>
+        <a class="btn ghost mux-big" id="ownerMuxDownload" href="#" download style="display:flex;align-items:center;justify-content:center;text-decoration:none" data-en="⬇ Download again" data-bn="⬇ আবার নামাও">⬇ Download again</a>
+      </div>
+
+      <details>
+        <summary data-en="More settings (only if needed)" data-bn="আরও সেটিং (দরকার হলেই)">More settings (only if needed)</summary>
+        <label class="f" data-en="Picture fit" data-bn="ছবি বসানো">Picture fit</label>
+        <select id="ownerMuxFit" style="width:100%">
+          <option value="contain" selected data-en="Whole picture — nothing cut" data-bn="পুরো ছবি — কিছু কাটবে না">Whole picture — nothing cut</option>
+          <option value="cover" data-en="Fill screen — edges may cut" data-bn="স্ক্রিন ভরো — ধার কাটতে পারে">Fill screen — edges may cut</option>
+        </select>
+        <label class="f" data-en="Video's own sound" data-bn="ভিডিওর নিজের শব্দ">Video's own sound</label>
+        <select id="ownerMuxVideoSound" style="width:100%">
+          <option value="replace" selected data-en="Remove it — only the song" data-bn="বাদ দাও — শুধু গান বাজবে">Remove it — only the song</option>
+          <option value="mix" data-en="Keep it mixed under the song" data-bn="গানের নিচে মিশিয়ে রাখো">Keep it mixed under the song</option>
+        </select>
+        <label class="f"><span data-en="Video sound volume" data-bn="ভিডিওর শব্দের জোর">Video sound volume</span> <span id="ownerMuxVideoVolVal">30%</span></label>
+        <input type="range" id="ownerMuxVideoVol" min="0" max="100" value="30">
+        <label class="f" data-en="Video length" data-bn="ভিডিও কত লম্বা হবে">Video length</label>
+        <select id="ownerMuxLength" style="width:100%">
+          <option value="audio" selected data-en="Full song (video repeats if short)" data-bn="পুরো গান (ভিডিও ছোট হলে আবার ঘুরবে)">Full song (video repeats if short)</option>
+          <option value="shortest" data-en="Shortest of song / video" data-bn="গান ও ভিডিওর মধ্যে ছোটটা">Shortest of song / video</option>
+          <option value="visual" data-en="Full video (song repeats if short)" data-bn="পুরো ভিডিও (গান ছোট হলে আবার ঘুরবে)">Full video (song repeats if short)</option>
+        </select>
+        <label class="f" data-en="Quality (lighter = less phone lag)" data-bn="মান (হালকা = ফোনে কম ল্যাগ)">Quality (lighter = less phone lag)</label>
+        <select id="ownerMuxQuality" style="width:100%">
+          <option value="light" selected data-en="Light · 720p · smooth on phone" data-bn="হালকা · 720p · ফোনে মসৃণ">Light · 720p · smooth on phone</option>
+          <option value="clear" data-en="Clear · higher bitrate · slower" data-bn="পরিষ্কার · বেশি বিটরেট · ধীর">Clear · higher bitrate · slower</option>
+        </select>
+        <label class="check" style="display:flex;gap:9px;align-items:center;margin-top:14px">
+          <input type="checkbox" id="ownerMuxListen">
+          <span data-en="Listen while making" data-bn="বানানোর সময় শুনতে চাই">Listen while making</span>
+        </label>
+        <div class="row" style="margin-top:14px">
+          <button class="btn dark small" id="ownerMuxClearBtn" type="button" data-en="Clear files" data-bn="ফাইল মুছে ফেলো">Clear files</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="note" data-en="Safety reminder: Use a separate Google Cloud key locked to https://vcmusic.gcorecdn.com/* + Generative Language API. Audio is compressed locally to lightweight 16 kHz mono MP3 before sending to save quota. Before public launch, set OWNER_AI_SECTION = false (or delete the 3 OWNER-AI blocks)." data-bn="নিরাপত্তা মনে রাখো: Google Cloud-এ https://vcmusic.gcorecdn.com/* + Generative Language API লক করা আলাদা Key ব্যবহার করবে। কোটা বাঁচাতে অডিও ব্রাউজারেই হালকা 16 kHz মনো MP3 করে পাঠানো হয়। সাইট পাবলিক করার আগে OWNER_AI_SECTION = false করে দেবে (অথবা ৩টি OWNER-AI ব্লক মুছে দেবে)।">Safety reminder: Use a separate Google Cloud key locked to https://vcmusic.gcorecdn.com/* + Generative Language API. Audio is compressed locally to lightweight 16 kHz mono MP3 before sending to save quota. Before public launch, set OWNER_AI_SECTION = false (or delete the 3 OWNER-AI blocks).</div>
+  </section>
+<!-- OWNER-AI-HTML-END -->
+
   <footer>
     <b>VeloxCantu</b> Audio Studio · <span id="footerMode">Under Testing</span><br>
     <span style="font-style:italic;color:var(--accent)">Not Light. Not Darkness. The Space Between.</span><br>
     সব কাজ এই যন্ত্রেই হয় — গান কোথাও আপলোড হয় না।<br>
-    <span style="color:var(--accent2);font-weight:700">© All Rights Reserved by @VeloxCantu</span>
+    <span id="ownerTrigger" style="color:var(--accent2);font-weight:700;cursor:default">© All Rights Reserved by @VeloxCantu</span>
   </footer>
 </div>
 <div id="nameToast" role="status" aria-live="polite"></div>
@@ -653,8 +829,9 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
 <script>
 (function(){
 "use strict";
-/* === RELEASE SWITCH: Set TEST_MODE = false when ready to open publicly for free === */
+/* === RELEASE SWITCHES (For Public Launch: set both to false, or delete the 3 OWNER-AI blocks) === */
 var TEST_MODE = true;
+var OWNER_AI_SECTION = true;
 var $=function(id){return document.getElementById(id)};
 function fmt(s){if(!isFinite(s)||s<0)s=0;var m=Math.floor(s/60),x=Math.floor(s%60);return m+":"+(x<10?"0":"")+x}
 function fmtMs(s){if(!isFinite(s)||s<0)s=0;var m=Math.floor(s/60),x=(s%60);return m+":"+(x<10?"0":"")+x.toFixed(1)}
@@ -874,7 +1051,7 @@ function tr(msg){
   if(m=msg.match(/^রেকর্ড তৈরি \((.+)\)।/))return "Recording ready ("+m[1]+"). Mix it with the song in Studio.";
   return msg;
 }
-var SKIP_SEL="script,style,.status,.stats-out,.karaoke-stage,.lang-toggle,#lockError,#mainMeta,#mainName,#lane1Name,#lane2Name,#cutEndVal,.t-name,.grow,nav.tools small,[data-en][data-bn],#nameToast,.motto,.lock-motto,#reportOut,#reportFileName";
+var SKIP_SEL="script,style,.status,.stats-out,.karaoke-stage,.lang-toggle,#lockError,#mainMeta,#mainName,#lane1Name,#lane2Name,#cutEndVal,.t-name,.grow,nav.tools small,[data-en][data-bn],#nameToast,.motto,.lock-motto,#ownerOutput,#ownerModelSelect,#reportOut,#reportFileName";
 function applyLang(root){
   root=root||document.body;
   root.querySelectorAll("[data-en][data-bn]").forEach(function(el){
@@ -2258,7 +2435,6 @@ $("karaStartBtn").addEventListener("click",function(){
   },300);
   setStatus("karaStatus","সুর বাজছে — গাও! লাইন নিজে এগোবে, দরকারে বোতাম চাপো।","ok");
 });
-
 /* ---------- song report ---------- */
 var reportBuffer=null,reportMeta=null,reportData=null,reportText="";
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -2727,6 +2903,8 @@ function syncButtons(){
   setDis("karaPrevBtn",!hasLyrics);
   setDis("karaNextBtn",!hasLyrics);
   setDis("karaStopBtn",!playing);
+
+  if(typeof syncOwnerButtons==="function")syncOwnerButtons();
 }
 
 document.addEventListener("keydown",function(e){
@@ -2735,6 +2913,887 @@ document.addEventListener("keydown",function(e){
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||tag==="BUTTON")return;
   if(e.code==="Space"){e.preventDefault();if(!$("playBtn").disabled)$("playBtn").click()}
 });
+
+/* OWNER-AI-JS-START */
+(function initOwnerAI(){
+  var panel=$("panel-owner-ai");
+  if(!OWNER_AI_SECTION){
+    if(panel&&panel.parentNode)panel.parentNode.removeChild(panel);
+    return;
+  }
+  if(!panel)return;
+
+  var ownerApiKey=null;
+  var ownerBusy=false;
+  var lastAiFx=null;
+  var lastAiFxSrc=null;
+  var cachedPreviewSrc=null,cachedPreviewData=null;
+
+  function wipeKey(silent){
+    ownerApiKey=null;
+    cachedPreviewSrc=null;cachedPreviewData=null;
+    lastAiFx=null;lastAiFxSrc=null;
+    if($("ownerApiKeyInput"))$("ownerApiKeyInput").value="";
+    updateKeyBadge();
+    syncOwnerButtons();
+    if(!silent)setStatus("ownerStatus",S("API Key deleted from browser RAM.","API Key ব্রাউজারের RAM থেকে ডিলিট হয়েছে।"),"ok");
+  }
+
+  function updateKeyBadge(){
+    var b=$("ownerKeyBadge");if(!b)return;
+    if(ownerApiKey){
+      b.classList.add("live");
+      b.setAttribute("data-en","Key Active (RAM-Only)");
+      b.setAttribute("data-bn","Key চালু আছে (RAM-Only)");
+      b.textContent=S("Key Active (RAM-Only)","Key চালু আছে (RAM-Only)");
+    }else{
+      b.classList.remove("live");
+      b.setAttribute("data-en","No Key (RAM Empty)");
+      b.setAttribute("data-bn","কোনো Key নেই (RAM খালি)");
+      b.textContent=S("No Key (RAM Empty)","কোনো Key নেই (RAM খালি)");
+    }
+  }
+
+  window.syncOwnerButtons=function(){
+    if(cachedPreviewSrc&&cachedPreviewSrc!==mainBuffer){
+      cachedPreviewSrc=null;cachedPreviewData=null;
+    }
+    if(lastAiFxSrc&&lastAiFxSrc!==mainBuffer){
+      lastAiFx=null;lastAiFxSrc=null;
+    }
+    var hasKey=!!ownerApiKey;
+    var hasMain=!!mainBuffer;
+    var hasOut=!!($("ownerOutput")&&$("ownerOutput").value.trim());
+    var dis=function(id,v){var el=$(id);if(el)el.disabled=!!v};
+    dis("ownerUseKeyBtn",ownerBusy);
+    dis("ownerDelKeyBtn",!hasKey||ownerBusy);
+    dis("ownerTestKeyBtn",!hasKey||ownerBusy);
+    dis("ownerAuditBtn",!(hasKey&&hasMain)||ownerBusy);
+    dis("ownerAutoFxBtn",!(hasKey&&hasMain)||ownerBusy);
+    dis("ownerCutPlanBtn",!(hasKey&&hasMain)||ownerBusy);
+    dis("ownerFixPromptBtn",!(hasKey&&hasMain)||ownerBusy);
+    dis("ownerApplyFxBtn",!(hasMain&&lastAiFx)||ownerBusy);
+    dis("ownerCopyOutBtn",!hasOut);
+    dis("ownerClearOutBtn",!hasOut);
+    if(typeof syncMuxButtons==="function")syncMuxButtons();
+  };
+
+  function toggleOwnerPanel(forceOpen){
+    if(!unlocked)return;
+    if(typeof muxState!=="undefined"&&muxState&&muxState.busy&&forceOpen===false){
+      setStatus("ownerMuxStatus",S("Video is being made — tap Stop making first, then hide.","ভিডিও বানানো চলছে — আগে বানানো থামাও, তারপর লুকাও।"),"err");
+      return;
+    }
+    var open=forceOpen!==undefined?forceOpen:!panel.classList.contains("open");
+    panel.classList.toggle("open",open);
+    if(open){
+      panel.scrollIntoView({behavior:"smooth",block:"start"});
+      syncOwnerButtons();
+    }
+  }
+
+  /* Hidden 3-tap trigger on footer copyright + Ctrl+Shift+V shortcut */
+  var tapCount=0,tapTimer=null;
+  var trig=$("ownerTrigger");
+  if(trig){
+    trig.addEventListener("click",function(){
+      if(!unlocked)return;
+      tapCount++;
+      clearTimeout(tapTimer);
+      if(tapCount>=3){tapCount=0;toggleOwnerPanel(true);return}
+      tapTimer=setTimeout(function(){tapCount=0},1800);
+    });
+  }
+  document.addEventListener("keydown",function(e){
+    if(!unlocked)return;
+    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==="V"||e.key==="v")){
+      e.preventDefault();toggleOwnerPanel();
+    }
+  });
+  if($("ownerHideBtn"))$("ownerHideBtn").addEventListener("click",function(){toggleOwnerPanel(false)});
+
+  /* Auto-wipe key from RAM on tab close / refresh */
+  window.addEventListener("beforeunload",function(){ownerApiKey=null});
+  window.addEventListener("pagehide",function(){ownerApiKey=null});
+
+  if($("ownerModelSelect"))$("ownerModelSelect").addEventListener("change",function(){
+    var w=$("ownerCustomModelWrap");
+    if(w)w.style.display=this.value==="custom"?"block":"none";
+  });
+
+  function selectedModel(){
+    var sel=$("ownerModelSelect")?$("ownerModelSelect").value:"gemini-2.5-flash";
+    if(sel==="custom"){
+      var c=$("ownerCustomModel")?$("ownerCustomModel").value.trim():"";
+      return c||"gemini-2.5-flash";
+    }
+    return sel;
+  }
+
+  function activateKey(){
+    var raw=$("ownerApiKeyInput").value.trim();
+    if(raw.length<12){
+      setStatus("ownerStatus",S("Paste a valid Gemini API Key first.","আগে সঠিক Gemini API Key পেস্ট করো।"),"err");
+      return;
+    }
+    ownerApiKey=raw;
+    $("ownerApiKeyInput").value="";
+    updateKeyBadge();
+    syncOwnerButtons();
+    setStatus("ownerStatus",S("Key loaded in RAM only (not saved). Click Delete Key when finished.","Key শুধু RAM-এ লোড হয়েছে (সেভ হয়নি)। কাজ শেষে Delete Key চাপবে।"),"ok");
+  }
+  $("ownerUseKeyBtn").addEventListener("click",activateKey);
+  $("ownerApiKeyInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();activateKey()}});
+  $("ownerDelKeyBtn").addEventListener("click",function(){wipeKey(false)});
+
+  function bytesToBase64(bytes){
+    var chunks=[],step=0x8000;
+    for(var i=0;i<bytes.length;i+=step){
+      var sub=bytes.subarray(i,Math.min(i+step,bytes.length));
+      chunks.push(String.fromCharCode.apply(null,sub));
+    }
+    return btoa(chunks.join(""));
+  }
+
+  function makeLightAudioPayload(buffer){
+    if(cachedPreviewSrc===buffer&&cachedPreviewData)return Promise.resolve(cachedPreviewData);
+    var targetSr=16000;
+    var targetLen=Math.max(1,Math.ceil(buffer.duration*targetSr));
+    var off=new OfflineAudioContext(1,targetLen,targetSr);
+    var src=off.createBufferSource();src.buffer=buffer;
+    src.connect(off.destination);src.start(0);
+    return off.startRendering().then(function(mono){
+      var encodePromise;
+      if(typeof lamejs!=="undefined"&&lamejs.Mp3Encoder){
+        encodePromise=encodeMp3(mono,64,null).then(function(blob){
+          return {blob:blob,mime:"audio/mp3"};
+        }).catch(function(){
+          return {blob:bufferToWav(mono,16,null),mime:"audio/wav"};
+        });
+      }else{
+        encodePromise=Promise.resolve({blob:bufferToWav(mono,16,null),mime:"audio/wav"});
+      }
+      return encodePromise.then(function(res){
+        if(res.blob.size>14*1024*1024){
+          throw new Error(S("Track preview exceeds 14 MB safe browser limit. Trim a shorter section first.","ট্র্যাক প্রিভিউ ১৪ MB সীমার বেশি। আগে Cutter দিয়ে ছোট অংশ কেটে নাও।"));
+        }
+        return res.blob.arrayBuffer().then(function(ab){
+          var b64=bytesToBase64(new Uint8Array(ab));
+          cachedPreviewSrc=buffer;
+          cachedPreviewData={mime:res.mime,b64:b64,kb:Math.round(res.blob.size/1024)};
+          return cachedPreviewData;
+        });
+      });
+    });
+  }
+
+  function callGemini(parts,jsonMode){
+    if(!ownerApiKey)return Promise.reject(new Error(S("No API Key in RAM.","RAM-এ কোনো API Key নেই।")));
+    var model=selectedModel();
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
+    var body={contents:[{role:"user",parts:parts}],generationConfig:{temperature:0.2}};
+    if(jsonMode)body.generationConfig.responseMimeType="application/json";
+    return fetch(url,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":ownerApiKey},
+      body:JSON.stringify(body)
+    }).then(function(resp){
+      return resp.json().catch(function(){return {}}).then(function(data){
+        if(!resp.ok){
+          var msg=(data&&data.error&&data.error.message)?data.error.message:("HTTP "+resp.status);
+          throw new Error(msg);
+        }
+        var cands=data&&data.candidates&&data.candidates[0];
+        var txt=cands&&cands.content&&cands.content.parts?cands.content.parts.map(function(p){return p.text||""}).join("\n").trim():"";
+        if(!txt)throw new Error(S("Empty response from Gemini.","Gemini থেকে খালি উত্তর এসেছে।"));
+        return txt;
+      });
+    });
+  }
+
+  function setOut(txt){
+    if($("ownerOutput"))$("ownerOutput").value=txt||"";
+    syncOwnerButtons();
+  }
+
+  $("ownerTestKeyBtn").addEventListener("click",function(){
+    ownerBusy=true;syncOwnerButtons();
+    setStatus("ownerStatus",S("Testing key with minimal ping…","ছোট পিং দিয়ে Key চেক করছি…"));
+    callGemini([{text:"Reply with only the word OK."}],false).then(function(txt){
+      ownerBusy=false;syncOwnerButtons();
+      setStatus("ownerStatus",S("Key works! Model: ","Key কাজ করছে! মডেল: ")+selectedModel()+" ("+txt.slice(0,20)+")","ok");
+    }).catch(function(err){
+      ownerBusy=false;syncOwnerButtons();
+      setStatus("ownerStatus",S("Key test failed: ","Key চেক ব্যর্থ: ")+(err&&err.message?err.message:"Error"),"err");
+    });
+  });
+
+  function runAudioTask(mode){
+    if(!ownerApiKey){setStatus("ownerStatus",S("Paste your API Key and click Use Key first.","আগে Key পেস্ট করে Key চালু করো চাপো।"),"err");return}
+    if(!needMain("ownerStatus"))return;
+    ownerBusy=true;syncOwnerButtons();
+    setStatus("ownerStatus",S("Compressing lightweight 16 kHz mono preview locally…","কোটা বাঁচাতে ব্রাউজারেই হালকা 16 kHz মনো প্রিভিউ বানাচ্ছি…"));
+    makeLightAudioPayload(mainBuffer).then(function(audio){
+      setStatus("ownerStatus",S("Sending "+audio.kb+" KB preview to Gemini ("+selectedModel()+")…",audio.kb+" KB প্রিভিউ Gemini-তে পাঠানো হচ্ছে ("+selectedModel()+")…"));
+      var lyr=$("ownerLyrics").value.trim();
+      var st=audioStats(mainBuffer);
+      var prompt="";
+      var wantJson=false;
+
+      if(mode==="audit"){
+        prompt="You are a strict, honest audio & lyrics auditor. Listen carefully to the attached audio track (duration "+fmt(mainBuffer.duration)+").\n"+
+          (lyr?"Compare what is ACTUALLY sung word-for-word against these ORIGINAL LYRICS:\n---\n"+lyr+"\n---\n":"No reference lyrics were provided. Transcribe sections and flag any garbled, mispronounced, skipped, or unnatural words.\n")+
+          "Rules:\n1. Report ONLY real audible findings—no fake praise.\n2. NEVER invent millisecond or decimal timestamps. Anchor every finding to exact section names and sung words.\n3. List every skipped line, merged line, wrong word, or pronunciation glitch clearly.\n4. Write the explanation in clear Bengali while keeping exact sung English quotes intact.";
+      }else if(mode==="autofx"){
+        wantJson=true;
+        prompt="You are a mastering & mixing engineer. Listen carefully to the attached audio and inspect its real measured stats:\n"+
+          "- Duration: "+fmt(mainBuffer.duration)+"\n"+
+          "- Sample Rate: "+mainBuffer.sampleRate+" Hz, Channels: "+mainBuffer.numberOfChannels+"\n"+
+          "- Approx Loudness: "+st.lufs.toFixed(1)+" LUFS\n"+
+          "- Peak: "+st.peakDb.toFixed(1)+" dB, RMS: "+st.rmsDb.toFixed(1)+" dB, Crest: "+st.crest.toFixed(1)+" dB\n\n"+
+          "Return ONLY a valid JSON object matching these exact keys and safe studio ranges to improve vocal clarity, tonal balance, and loudness:\n"+
+          '{"bass":number(-15 to 15, step 0.5),"mid":number(-15 to 15, step 0.5),"treble":number(-15 to 15, step 0.5),"gain":number(-12 to 12, step 0.5),"hp":number(0 to 500, step 10, 0=off),"lp":number(1000 to 20000, step 500, 20000=off),"comp":boolean,"limiter":boolean,"gate":number(-70 to -10, -70=off),"reverb":number(0 to 100),"norm":"off"|"peak"|"loud"|"loud16","summary_bn":"Short practical Bengali explanation (2-4 lines) of what is weak in the mix and how these settings fix it."}\n'+
+          "Keep EQ moves tasteful and surgical (usually within -4 to +4 dB unless severely needed).";
+      }else if(mode==="cutplan"){
+        prompt="You are an audio editor helping fix vocal/lyric mistakes with ZERO paid regeneration by cutting and splicing inside this browser studio (Audio Cutter + Send cut to Joiner + Crossfade).\n"+
+          "Track duration: "+fmt(mainBuffer.duration)+".\n"+
+          (lyr?"ORIGINAL LYRICS:\n---\n"+lyr+"\n---\n":"")+
+          "Listen to the audio and determine:\n1. Which sections are clean and which sections have lyric/vocal mistakes.\n2. Whether a clean section from THIS SAME TRACK (e.g. clean Chorus 1) can replace a broken section via Cutter -> + Send cut to Joiner.\n3. Give a step-by-step splice plan in Bengali anchored STRICTLY to exact sung words/phrases (NEVER invent decimal timestamps).\n4. State honestly if any mistake cannot be fixed by local splicing alone.";
+      }else if(mode==="fixprompt"){
+        prompt="You are a music production prompt specialist. Listen carefully to the attached audio (duration "+fmt(mainBuffer.duration)+")"+
+          (lyr?" and compare it against these ORIGINAL LYRICS:\n---\n"+lyr+"\n---\n":".\n")+
+          "Output ONLY a clean, ready-to-copy ENGLISH targeted lyric fix prompt that:\n1. Explicitly tells the generator to keep the exact vocal, melody, tempo, instruments, and all CLEAN sections untouched.\n2. Lists ONLY the real broken/omitted/wrong lines found in the audio and provides the exact verbatim replacement lines.\n3. Does NOT invent timestamps.";
+      }
+
+      return callGemini([
+        {inlineData:{mimeType:audio.mime,data:audio.b64}},
+        {text:prompt}
+      ],wantJson).then(function(txt){
+        if(mode==="autofx"){
+          var cleaned=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+          var fxObj=JSON.parse(cleaned);
+          lastAiFx=fxObj;lastAiFxSrc=mainBuffer;
+          var pretty=[
+            "=== AI AUTO FX MIX RECOMMENDATION ===",
+            "Bass: "+fxObj.bass+" dB | Mid: "+fxObj.mid+" dB | Treble: "+fxObj.treble+" dB | Gain: "+fxObj.gain+" dB",
+            "High-pass: "+(fxObj.hp>0?fxObj.hp+" Hz":"Off")+" | Low-pass: "+(fxObj.lp<20000?fxObj.lp+" Hz":"Off"),
+            "Compressor: "+(fxObj.comp?"ON":"OFF")+" | Limiter: "+(fxObj.limiter?"ON":"OFF")+" | Gate: "+(fxObj.gate>-70?fxObj.gate+" dB":"Off"),
+            "Reverb: "+fxObj.reverb+"% | Normalize: "+fxObj.norm,
+            "",
+            fxObj.summary_bn||""
+          ].join("\n");
+          setOut(pretty);
+          setStatus("ownerStatus",S("Auto FX ready! Click 'Apply AI FX to Studio' to set sliders automatically.","অটো FX তৈরি! সব স্লাইডার অটো বসাতে 'AI FX স্টুডিওতে বসাও' চাপো।"),"ok");
+        }else{
+          setOut(txt);
+          setStatus("ownerStatus",S("Done! Review output below. Remember to click Delete Key when finished.","কাজ শেষ! নিচে ফলাফল দেখো। সব কাজ শেষে Delete Key চাপতে ভুলো না।"),"ok");
+        }
+      });
+    }).catch(function(err){
+      setStatus("ownerStatus",S("Error: ","সমস্যা: ")+(err&&err.message?err.message:"Request failed"),"err");
+    }).then(function(){
+      ownerBusy=false;syncOwnerButtons();
+    });
+  }
+
+  $("ownerAuditBtn").addEventListener("click",function(){runAudioTask("audit")});
+  $("ownerAutoFxBtn").addEventListener("click",function(){runAudioTask("autofx")});
+  $("ownerCutPlanBtn").addEventListener("click",function(){runAudioTask("cutplan")});
+  $("ownerFixPromptBtn").addEventListener("click",function(){runAudioTask("fixprompt")});
+
+  $("ownerApplyFxBtn").addEventListener("click",function(){
+    if(!lastAiFx||!needMain("ownerStatus"))return;
+    var clamp=function(v,mn,mx,def){var n=parseFloat(v);return isFinite(n)?Math.max(mn,Math.min(mx,n)):def};
+    var roundStep=function(v,st){return Math.round(v/st)*st};
+    $("fxBass").value=roundStep(clamp(lastAiFx.bass,-15,15,0),0.5);
+    $("fxMid").value=roundStep(clamp(lastAiFx.mid,-15,15,0),0.5);
+    $("fxTreble").value=roundStep(clamp(lastAiFx.treble,-15,15,0),0.5);
+    $("fxGain").value=roundStep(clamp(lastAiFx.gain,-24,24,0),0.5);
+    $("fxHp").value=roundStep(clamp(lastAiFx.hp,0,500,0),10);
+    $("fxLp").value=roundStep(clamp(lastAiFx.lp,1000,20000,20000),500);
+    $("fxGate").value=Math.round(clamp(lastAiFx.gate,-70,-10,-70));
+    $("fxReverb").value=Math.round(clamp(lastAiFx.reverb,0,100,0));
+    $("fxComp").checked=!!lastAiFx.comp;
+    $("fxLimiter").checked=!!lastAiFx.limiter;
+    var nm=lastAiFx.norm;
+    if(nm==="off"||nm==="peak"||nm==="loud"||nm==="loud16")$("fxNorm").value=nm;
+    fxLabels();
+    var fxTab=document.querySelector('nav.tools button[data-tool="fx"]');
+    if(fxTab)fxTab.click();
+    setStatus("fxStatus",S("AI FX settings applied! Tap 'Preview FX' to listen before exporting.","AI FX সেটিংস বসে গেছে! এক্সপোর্টের আগে 'FX শুনে দেখো' চেপে শোনো।"),"ok");
+  });
+
+  $("ownerCopyOutBtn").addEventListener("click",function(){
+    var ta=$("ownerOutput");if(!ta||!ta.value)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(function(){
+        setStatus("ownerStatus",S("Output copied.","আউটপুট কপি হয়েছে।"),"ok");
+      }).catch(function(){ta.select();document.execCommand("copy");setStatus("ownerStatus",S("Output copied.","আউটপুট কপি হয়েছে।"),"ok")});
+    }else{
+      ta.select();document.execCommand("copy");
+      setStatus("ownerStatus",S("Output copied.","আউটপুট কপি হয়েছে।"),"ok");
+    }
+  });
+
+  $("ownerClearOutBtn").addEventListener("click",function(){
+    lastAiFx=null;lastAiFxSrc=null;setOut("");setStatus("ownerStatus","");
+  });
+
+
+  /* ===== Owner mux: image/video + audio joiner =====
+     Private only (inside OWNER-AI-JS block). 100% local: canvas +
+     WebAudio + MediaRecorder in this browser. No upload, no API key,
+     nothing written to any storage. One job at a time (ownerBusy). */
+  var muxState={
+    visualFile:null,visualKind:null,visualUrl:null,img:null,video:null,
+    visualW:0,visualH:0,visualDur:0,
+    audioFile:null,audioUrl:null,audioEl:null,audioDur:0,
+    ratio:"9:16",busy:false,previewing:false,raf:0,
+    recorder:null,cancelled:false,resultUrl:null,
+    videoNode:null,videoGain:null,videoMonitor:null,
+    exportCleanup:null,wakeLock:null,staticCanvas:null,staticDirty:true
+  };
+  var MUX_SIZES={"9:16":[720,1280],"16:9":[1280,720],"1:1":[960,960]};
+
+  function muxStatus(msg,kind){setStatus("ownerMuxStatus",msg,kind)}
+  function muxSource(){return $("ownerMuxSrcFile")&&$("ownerMuxSrcFile").checked?"file":"main"}
+  function muxHasAudio(){return muxSource()==="file"?!!muxState.audioFile:!!mainBuffer}
+  function muxAudioDur(){return muxSource()==="file"?muxState.audioDur:(mainBuffer?mainBuffer.duration:0)}
+  function muxAudioName(){return muxSource()==="file"?(muxState.audioFile?muxState.audioFile.name:"song"):(mainName||"song")}
+  function fmtMB(bytes){return (bytes/1048576).toFixed(1)+" MB"}
+
+  function syncMuxButtons(){
+    if(!muxState||!$("ownerMuxExportBtn"))return;
+    var ready=!!muxState.visualFile&&muxHasAudio();
+    var dis=function(id,v){var el=$(id);if(el)el.disabled=!!v};
+    dis("ownerMuxPreviewBtn",!ready||muxState.busy||ownerBusy);
+    dis("ownerMuxExportBtn",!ready||muxState.busy||ownerBusy);
+    dis("ownerMuxVisual",muxState.busy);
+    dis("ownerMuxAudio",muxState.busy);
+    dis("ownerMuxClearBtn",muxState.busy);
+    if($("ownerMuxCancelBtn"))$("ownerMuxCancelBtn").style.display=muxState.busy?"block":"none";
+  }
+
+  function muxSetRatio(ratio){
+    if(!MUX_SIZES[ratio])return;
+    muxState.ratio=ratio;
+    var btns=$("ownerMuxRatio").querySelectorAll("button[data-ratio]");
+    btns.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-ratio")===ratio)});
+    var c=$("ownerMuxCanvas"),sz=MUX_SIZES[ratio];
+    if(c.width!==sz[0]||c.height!==sz[1]){c.width=sz[0];c.height=sz[1]}
+    muxState.staticDirty=true;
+    muxDrawFrame();
+  }
+  function muxAutoRatio(w,h){
+    if(!w||!h)return;
+    var target=w/h,best="9:16",bestDiff=1e9;
+    Object.keys(MUX_SIZES).forEach(function(k){
+      var sz=MUX_SIZES[k],d=Math.abs(Math.log(target/(sz[0]/sz[1])));
+      if(d<bestDiff){bestDiff=d;best=k}
+    });
+    muxSetRatio(best);
+  }
+
+  function muxDrawFrame(){
+    var c=$("ownerMuxCanvas");if(!c)return;
+    if(muxState.visualKind==="image"&&muxState.img){
+      if(muxState.staticDirty||!muxState.staticCanvas||
+         muxState.staticCanvas.width!==c.width||muxState.staticCanvas.height!==c.height){
+        if(!muxState.staticCanvas)muxState.staticCanvas=document.createElement("canvas");
+        muxState.staticCanvas.width=c.width;muxState.staticCanvas.height=c.height;
+        muxPaintFrame(muxState.staticCanvas);
+        muxState.staticDirty=false;
+      }
+      c.getContext("2d").drawImage(muxState.staticCanvas,0,0);
+      return;
+    }
+    muxPaintFrame(c);
+  }
+  function muxPaintFrame(c){
+    var g=c.getContext("2d"),W=c.width,H=c.height;
+    var grad=g.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,"#101a2c");grad.addColorStop(0.55,"#080b12");grad.addColorStop(1,"#0d1626");
+    g.fillStyle=grad;g.fillRect(0,0,W,H);
+    var src=muxState.visualKind==="image"?muxState.img:(muxState.visualKind==="video"?muxState.video:null);
+    var sw=muxState.visualW,sh=muxState.visualH;
+    if(src&&sw>0&&sh>0){
+      var fit=$("ownerMuxFit")?$("ownerMuxFit").value:"contain";
+      var scale=fit==="cover"?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh);
+      var dw=sw*scale,dh=sh*scale;
+      try{g.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh)}catch(e){}
+    }else{
+      g.fillStyle="#8fb3d9";g.textAlign="center";
+      g.font="700 "+Math.round(Math.min(W,H)*0.045)+"px sans-serif";
+      g.fillText(S("Pick a cover image or video","কভার ছবি বা ভিডিও বাছো"),W/2,H/2-10);
+      g.font="400 "+Math.round(Math.min(W,H)*0.034)+"px sans-serif";
+      g.fillStyle="#7d8ea8";
+      g.fillText("VeloxCantu",W/2,H/2+Math.round(Math.min(W,H)*0.05));
+    }
+  }
+
+  function muxStopPreview(silent){
+    if(muxState.raf)cancelAnimationFrame(muxState.raf);
+    muxState.raf=0;
+    var was=muxState.previewing;
+    muxState.previewing=false;
+    if(muxState.video){try{muxState.video.pause()}catch(e){}}
+    if(muxState.audioEl){try{muxState.audioEl.pause()}catch(e){}}
+    if(was&&muxSource()==="main"&&playing)stopPlayback(true);
+    if($("ownerMuxPreviewBtn")){
+      $("ownerMuxPreviewBtn").setAttribute("data-en","▶ Preview");
+      $("ownerMuxPreviewBtn").setAttribute("data-bn","▶ প্রিভিউ দেখো");
+      $("ownerMuxPreviewBtn").textContent=S("▶ Preview","▶ প্রিভিউ দেখো");
+    }
+    if(was&&!silent)muxStatus(S("Preview stopped.","প্রিভিউ থামল।"));
+    muxDrawFrame();
+  }
+
+  function muxApplyVideoSound(monitor){
+    /* monitor=true: hear it now. false: silent (export without listen). */
+    var v=muxState.video;if(!v)return;
+    var mix=$("ownerMuxVideoSound")&&$("ownerMuxVideoSound").value==="mix";
+    var vol=($("ownerMuxVideoVol")?parseInt($("ownerMuxVideoVol").value,10):30)/100;
+    if(muxState.videoGain){
+      v.muted=false;v.volume=1;
+      muxState.videoGain.gain.value=mix?vol:0;
+      if(muxState.videoMonitor)muxState.videoMonitor.gain.value=monitor?1:0;
+    }else{
+      v.muted=!mix||!monitor;
+      v.volume=mix?vol:0;
+    }
+  }
+
+  function muxStartPreview(){
+    if(muxState.busy||ownerBusy)return;
+    if(!muxState.visualFile){muxStatus(S("Pick a cover image or video first.","আগে কভার ছবি বা ভিডিও বাছো।"),"err");return}
+    if(!muxHasAudio()){
+      muxStatus(muxSource()==="main"
+        ?S("Load the song in the studio above first, or choose a separate audio file.","আগে উপরে স্টুডিওতে গানটা লোড করো, অথবা আলাদা অডিও ফাইল বাছো।")
+        :S("Pick an audio file first.","আগে অডিও ফাইল বাছো।"),"err");
+      return;
+    }
+    muxState.previewing=true;
+    $("ownerMuxPreviewBtn").setAttribute("data-en","■ Stop preview");
+    $("ownerMuxPreviewBtn").setAttribute("data-bn","■ প্রিভিউ থামাও");
+    $("ownerMuxPreviewBtn").textContent=S("■ Stop preview","■ প্রিভিউ থামাও");
+    var lengthMode=$("ownerMuxLength")?$("ownerMuxLength").value:"audio";
+    if(muxState.video){
+      muxState.video.loop=lengthMode==="audio";
+      try{muxState.video.currentTime=0}catch(e){}
+      muxApplyVideoSound(true);
+      var vp=muxState.video.play();if(vp&&vp.catch)vp.catch(function(){});
+    }
+    if(muxSource()==="file"&&muxState.audioEl){
+      muxState.audioEl.loop=lengthMode==="visual";
+      try{muxState.audioEl.currentTime=0}catch(e){}
+      var ap=muxState.audioEl.play();if(ap&&ap.catch)ap.catch(function(){});
+    }else if(mainBuffer){
+      playList([{buffer:mainBuffer}],0);
+    }
+    muxStatus(S("Preview playing…","প্রিভিউ বাজছে…"));
+    var startedAt=Date.now();
+    var loop=function(){
+      if(!muxState.previewing)return;
+      muxDrawFrame();
+      var audioDone=false;
+      if(muxSource()==="file"&&muxState.audioEl){
+        audioDone=muxState.audioEl.ended||(muxState.audioEl.paused&&Date.now()-startedAt>600);
+      }else{
+        audioDone=!playing&&Date.now()-startedAt>600;
+      }
+      var videoDone=muxState.video&&muxState.video.ended;
+      if((lengthMode==="audio"&&audioDone)||(lengthMode==="visual"&&videoDone)||
+         (lengthMode==="shortest"&&(audioDone||videoDone))){
+        muxStopPreview(true);
+        muxStatus(S("Preview finished.","প্রিভিউ শেষ।"),"ok");
+        return;
+      }
+      muxState.raf=requestAnimationFrame(loop);
+    };
+    muxState.raf=requestAnimationFrame(loop);
+  }
+
+  function muxClearResult(){
+    if(muxState.resultUrl){URL.revokeObjectURL(muxState.resultUrl);muxState.resultUrl=null}
+    var rv=$("ownerMuxResultVideo");
+    if(rv){rv.removeAttribute("src");try{rv.load()}catch(e){}}
+    if($("ownerMuxResult"))$("ownerMuxResult").classList.remove("show");
+  }
+
+  function muxResetVisual(){
+    muxStopPreview(true);
+    if(muxState.video){try{muxState.video.pause();muxState.video.removeAttribute("src");muxState.video.load()}catch(e){}}
+    if(muxState.videoNode){try{muxState.videoNode.disconnect()}catch(e){}}
+    if(muxState.videoGain){try{muxState.videoGain.disconnect()}catch(e){}}
+    if(muxState.videoMonitor){try{muxState.videoMonitor.disconnect()}catch(e){}}
+    muxState.videoNode=null;muxState.videoGain=null;muxState.videoMonitor=null;
+    if(muxState.visualUrl)URL.revokeObjectURL(muxState.visualUrl);
+    muxState.visualFile=null;muxState.visualKind=null;muxState.visualUrl=null;
+    muxState.img=null;muxState.video=null;
+    muxState.visualW=0;muxState.visualH=0;muxState.visualDur=0;muxState.staticDirty=true;
+    if($("ownerMuxVisualInfo"))$("ownerMuxVisualInfo").textContent="";
+  }
+  function muxResetAudio(){
+    muxStopPreview(true);
+    if(muxState.audioEl){try{muxState.audioEl.pause();muxState.audioEl.removeAttribute("src");muxState.audioEl.load()}catch(e){}}
+    if(muxState.audioUrl)URL.revokeObjectURL(muxState.audioUrl);
+    muxState.audioFile=null;muxState.audioUrl=null;muxState.audioEl=null;muxState.audioDur=0;
+    if($("ownerMuxAudioInfo"))$("ownerMuxAudioInfo").textContent="";
+  }
+
+  if($("ownerMuxVisual"))$("ownerMuxVisual").addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var isImg=/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name);
+    var isVid=/^video\//.test(f.type)||/\.(mp4|webm|mov|m4v|mkv)$/i.test(f.name);
+    if(!isImg&&!isVid){
+      muxStatus(S("That is not an image or video file.","এটা ছবি বা ভিডিও ফাইল না।"),"err");
+      this.value="";return;
+    }
+    if(f.size>200*1048576){
+      muxStatus(S("File is over 200 MB — too heavy for the phone. Pick a smaller one.","ফাইলটা ২০০ MB-র বেশি — ফোনের জন্য বেশি ভারী। ছোটটা বাছো।"),"err");
+      this.value="";return;
+    }
+    muxResetVisual();muxClearResult();
+    muxState.visualFile=f;
+    muxState.visualKind=isImg?"image":"video";
+    muxState.visualUrl=URL.createObjectURL(f);
+    var warn=f.size>50*1048576
+      ?S(" ⚠ Large file ("+fmtMB(f.size)+") — the phone may lag; Light quality is safest."," ⚠ বড় ফাইল ("+fmtMB(f.size)+") — ফোন ল্যাগ করতে পারে; হালকা মানই নিরাপদ।")
+      :"";
+    if(isImg){
+      var img=new Image();
+      img.onload=function(){
+        muxState.img=img;muxState.visualW=img.naturalWidth;muxState.visualH=img.naturalHeight;
+        $("ownerMuxVisualInfo").textContent=f.name+" · "+img.naturalWidth+"×"+img.naturalHeight+" · "+fmtMB(f.size);
+        muxAutoRatio(img.naturalWidth,img.naturalHeight);
+        muxStatus(S("Cover ready. Now pick the song and tap the big button.","কভার তৈরি। এবার গান বেছে বড় বোতামটা চাপো।")+warn,"ok");
+        syncMuxButtons();
+      };
+      img.onerror=function(){muxStatus(S("This image could not be read. Try JPG or PNG.","এই ছবিটা পড়া গেল না। JPG বা PNG দিয়ে চেষ্টা করো।"),"err");muxResetVisual();syncMuxButtons()};
+      img.src=muxState.visualUrl;
+    }else{
+      var v=document.createElement("video");
+      v.playsInline=true;v.preload="auto";v.muted=true;
+      v.onloadedmetadata=function(){
+        muxState.video=v;muxState.visualW=v.videoWidth;muxState.visualH=v.videoHeight;
+        muxState.visualDur=isFinite(v.duration)?v.duration:0;
+        $("ownerMuxVisualInfo").textContent=f.name+" · "+v.videoWidth+"×"+v.videoHeight+" · "+fmt(muxState.visualDur)+" · "+fmtMB(f.size);
+        muxAutoRatio(v.videoWidth,v.videoHeight);
+        try{v.currentTime=Math.min(0.1,muxState.visualDur/2||0)}catch(e){}
+        muxStatus(S("Video ready. Now pick the song and tap the big button.","ভিডিও তৈরি। এবার গান বেছে বড় বোতামটা চাপো।")+warn,"ok");
+        syncMuxButtons();
+      };
+      v.onseeked=function(){if(!muxState.previewing&&!muxState.busy)muxDrawFrame()};
+      v.onerror=function(){muxStatus(S("This video could not be read here. MP4 (H.264) works best.","এই ভিডিওটা এখানে পড়া গেল না। MP4 (H.264) সবচেয়ে ভালো চলে।"),"err");muxResetVisual();syncMuxButtons()};
+      v.src=muxState.visualUrl;
+      muxState.video=v;
+    }
+    syncMuxButtons();
+  });
+
+  if($("ownerMuxAudio"))$("ownerMuxAudio").addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    if(f.size>150*1048576){
+      muxStatus(S("Audio is over 150 MB — too heavy for the phone.","অডিওটা ১৫০ MB-র বেশি — ফোনের জন্য বেশি ভারী।"),"err");
+      this.value="";return;
+    }
+    muxResetAudio();muxClearResult();
+    muxState.audioFile=f;
+    muxState.audioUrl=URL.createObjectURL(f);
+    var a=document.createElement("audio");
+    a.preload="metadata";
+    a.onloadedmetadata=function(){
+      muxState.audioDur=isFinite(a.duration)?a.duration:0;
+      $("ownerMuxAudioInfo").textContent=f.name+" · "+fmt(muxState.audioDur)+" · "+fmtMB(f.size);
+      syncMuxButtons();
+    };
+    a.onerror=function(){muxStatus(S("This audio could not be read. Try MP3 or WAV.","এই অডিওটা পড়া গেল না। MP3 বা WAV দিয়ে চেষ্টা করো।"),"err")};
+    a.src=muxState.audioUrl;
+    muxState.audioEl=a;
+    if(f.size>50*1048576)muxStatus(S("⚠ Large audio ("+fmtMB(f.size)+") — loading may take a while.","⚠ বড় অডিও ("+fmtMB(f.size)+") — লোড হতে সময় লাগতে পারে।"));
+    syncMuxButtons();
+  });
+
+  ["ownerMuxSrcMain","ownerMuxSrcFile"].forEach(function(id){
+    if($(id))$(id).addEventListener("change",function(){
+      muxStopPreview(true);
+      if($("ownerMuxAudioWrap"))$("ownerMuxAudioWrap").style.display=muxSource()==="file"?"block":"none";
+      if(muxSource()==="main"&&!mainBuffer)
+        muxStatus(S("No studio song loaded yet — load it above, or pick a separate audio file.","স্টুডিওতে এখনো গান লোড হয়নি — উপরে লোড করো, অথবা আলাদা অডিও ফাইল বাছো।"));
+      syncMuxButtons();
+    });
+  });
+
+  if($("ownerMuxRatio"))$("ownerMuxRatio").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button[data-ratio]"):null;
+    if(!b||muxState.busy)return;
+    muxSetRatio(b.getAttribute("data-ratio"));
+  });
+  if($("ownerMuxFit"))$("ownerMuxFit").addEventListener("change",function(){muxState.staticDirty=true;muxDrawFrame()});
+  if($("ownerMuxVideoVol"))$("ownerMuxVideoVol").addEventListener("input",function(){
+    if($("ownerMuxVideoVolVal"))$("ownerMuxVideoVolVal").textContent=this.value+"%";
+    if(muxState.previewing)muxApplyVideoSound(true);
+  });
+  if($("ownerMuxVideoSound"))$("ownerMuxVideoSound").addEventListener("change",function(){
+    if(muxState.previewing)muxApplyVideoSound(true);
+  });
+  if($("ownerMuxPreviewBtn"))$("ownerMuxPreviewBtn").addEventListener("click",function(){
+    if(muxState.previewing)muxStopPreview(false);else muxStartPreview();
+  });
+  if($("ownerMuxClearBtn"))$("ownerMuxClearBtn").addEventListener("click",function(){
+    if(muxState.busy)return;
+    muxResetVisual();muxResetAudio();muxClearResult();
+    if($("ownerMuxVisual"))$("ownerMuxVisual").value="";
+    if($("ownerMuxAudio"))$("ownerMuxAudio").value="";
+    muxDrawFrame();
+    muxStatus(S("Files cleared from memory.","ফাইল মেমরি থেকে মুছে গেছে।"),"ok");
+    syncMuxButtons();
+  });
+  if($("ownerMuxCancelBtn"))$("ownerMuxCancelBtn").addEventListener("click",function(){
+    if(!muxState.busy)return;
+    muxState.cancelled=true;
+    if(muxState.recorder&&muxState.recorder.state!=="inactive"){
+      try{muxState.recorder.stop()}catch(e){}
+    }
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(muxState.busy&&document.hidden)
+      muxStatus(S("⚠ Tab hidden — making may pause or stutter. Come back to this tab.","⚠ ট্যাব লুকানো — বানানো থেমে বা আটকে যেতে পারে। এই ট্যাবে ফিরে এসো।"),"err");
+  });
+
+  function muxPickMime(){
+    if(typeof MediaRecorder==="undefined")return null;
+    var candidates=[
+      "video/mp4;codecs=avc1.640028,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ];
+    for(var i=0;i<candidates.length;i++){
+      try{if(MediaRecorder.isTypeSupported(candidates[i]))return candidates[i]}catch(e){}
+    }
+    return "";
+  }
+
+  function muxExport(){
+    if(muxState.busy||ownerBusy)return;
+    if(!muxState.visualFile){muxStatus(S("Pick a cover image or video first.","আগে কভার ছবি বা ভিডিও বাছো।"),"err");return}
+    if(!muxHasAudio()){
+      muxStatus(muxSource()==="main"
+        ?S("Load the song in the studio above first, or choose a separate audio file.","আগে উপরে স্টুডিওতে গানটা লোড করো, অথবা আলাদা অডিও ফাইল বাছো।")
+        :S("Pick an audio file first.","আগে অডিও ফাইল বাছো।"),"err");
+      return;
+    }
+    var canvas=$("ownerMuxCanvas");
+    if(typeof MediaRecorder==="undefined"||!canvas.captureStream){
+      muxStatus(S("This browser cannot make video here. Try Chrome on Android.","এই ব্রাউজারে এখানে ভিডিও বানানো যাবে না। Android-এ Chrome দিয়ে চেষ্টা করো।"),"err");
+      return;
+    }
+    muxStopPreview(true);
+    if(playing)stopPlayback(true);
+    muxClearResult();
+    muxState.busy=true;muxState.cancelled=false;
+    ownerBusy=true;syncOwnerButtons();syncMuxButtons();
+    muxStatus(S("Reading the song…","গানটা পড়ছি…"));
+
+    var prime=Promise.resolve();
+    if(muxState.video&&muxState.visualKind==="video"){
+      muxState.video.muted=true;
+      var pp=muxState.video.play();
+      if(pp&&pp.catch)prime=pp.catch(function(){});
+      prime=prime.then(function(){
+        try{muxState.video.pause();muxState.video.currentTime=0}catch(e){}
+      });
+    }
+    var getBuffer=muxSource()==="main"
+      ?Promise.resolve(mainBuffer)
+      :decodeFile(muxState.audioFile);
+
+    Promise.all([getBuffer,prime]).then(function(res){
+      var audioBuffer=res[0];
+      if(muxState.cancelled)throw new Error("cancelled");
+      var lengthMode=$("ownerMuxLength")?$("ownerMuxLength").value:"audio";
+      var aDur=audioBuffer.duration;
+      var vDur=muxState.visualKind==="video"?muxState.visualDur:0;
+      var duration=aDur;
+      if(lengthMode==="shortest"&&vDur>0)duration=Math.min(aDur,vDur);
+      if(lengthMode==="visual"&&vDur>0)duration=vDur;
+      if(!isFinite(duration)||duration<=0)throw new Error(S("Could not read the song length.","গানের দৈর্ঘ্য পড়া গেল না।"));
+      if(duration>20*60)throw new Error(S("Over 20 minutes — too long to make on the phone in one go. Trim it with the Cutter first.","২০ মিনিটের বেশি — ফোনে একবারে বানানো যাবে না। আগে Cutter দিয়ে কেটে নাও।"));
+
+      var quality=$("ownerMuxQuality")?$("ownerMuxQuality").value:"light";
+      var fps=quality==="clear"?30:24;
+      var videoBps=quality==="clear"?5000000:2500000;
+      var listen=!!($("ownerMuxListen")&&$("ownerMuxListen").checked);
+      var mime=muxPickMime();
+      var ext=mime&&mime.indexOf("mp4")>=0?"mp4":"webm";
+
+      muxSetRatio(muxState.ratio);
+      muxDrawFrame();
+
+      var c=ctx();
+      var dest=c.createMediaStreamDestination();
+      var songGain=c.createGain();songGain.gain.value=1;
+      songGain.connect(dest);
+      if(listen)songGain.connect(master);
+      var songSrc=c.createBufferSource();
+      songSrc.buffer=audioBuffer;
+      songSrc.loop=duration>aDur+0.05;
+      songSrc.connect(songGain);
+
+      var video=muxState.video;
+      if(video&&muxState.visualKind==="video"){
+        if(!muxState.videoNode){
+          muxState.videoNode=c.createMediaElementSource(video);
+          muxState.videoGain=c.createGain();
+          muxState.videoMonitor=c.createGain();
+          muxState.videoNode.connect(muxState.videoGain);
+          muxState.videoGain.connect(muxState.videoMonitor);
+          muxState.videoMonitor.connect(master);
+        }
+        muxState.videoGain.connect(dest);
+        muxApplyVideoSound(listen);
+        video.loop=duration>vDur+0.05;
+        try{video.currentTime=0}catch(e){}
+      }
+
+      var canvasStream=canvas.captureStream(fps);
+      var tracks=canvasStream.getVideoTracks().concat(dest.stream.getAudioTracks());
+      var stream=new MediaStream(tracks);
+      var recorder;
+      try{
+        recorder=new MediaRecorder(stream,{
+          mimeType:mime||undefined,
+          videoBitsPerSecond:videoBps,
+          audioBitsPerSecond:160000
+        });
+      }catch(e){
+        recorder=new MediaRecorder(stream);
+      }
+      muxState.recorder=recorder;
+      var chunks=[];
+      recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data)};
+
+      var startedAt=0,endTimer=null,lastDraw=0,finished=false;
+      var progress=$("ownerMuxProgress"),bar=$("ownerMuxProgressBar");
+      if(progress)progress.classList.add("show");
+      if(bar)bar.style.width="0%";
+
+      function cleanup(){
+        if(endTimer)clearTimeout(endTimer);
+        if(muxState.raf)cancelAnimationFrame(muxState.raf);
+        muxState.raf=0;
+        try{songSrc.onended=null;songSrc.stop()}catch(e){}
+        try{songSrc.disconnect()}catch(e){}
+        try{songGain.disconnect()}catch(e){}
+        if(video){try{video.pause()}catch(e){}}
+        if(muxState.videoGain){try{muxState.videoGain.disconnect(dest)}catch(e){}}
+        tracks.forEach(function(t){try{t.stop()}catch(e){}});
+        if(muxState.wakeLock){try{muxState.wakeLock.release()}catch(e){}muxState.wakeLock=null}
+        if(progress)progress.classList.remove("show");
+        muxState.recorder=null;
+        muxState.busy=false;
+        ownerBusy=false;
+        syncOwnerButtons();syncMuxButtons();
+        muxDrawFrame();
+      }
+      muxState.exportCleanup=cleanup;
+
+      recorder.onstop=function(){
+        if(finished)return;finished=true;
+        var wasCancelled=muxState.cancelled;
+        cleanup();
+        if(wasCancelled){
+          muxStatus(S("Stopped. Nothing was downloaded.","থামানো হয়েছে। কিছু নামেনি।"));
+          return;
+        }
+        if(!chunks.length){
+          muxStatus(S("Making failed — no video data. Try Light quality.","বানানো ব্যর্থ — ভিডিওর ডেটা আসেনি। হালকা মান দিয়ে চেষ্টা করো।"),"err");
+          return;
+        }
+        var blob=new Blob(chunks,{type:mime||"video/webm"});
+        var name=baseName(muxAudioName())+"-veloxcantu."+ext;
+        muxState.resultUrl=URL.createObjectURL(blob);
+        var rv=$("ownerMuxResultVideo");
+        if(rv)rv.src=muxState.resultUrl;
+        var dl=$("ownerMuxDownload");
+        if(dl){dl.href=muxState.resultUrl;dl.setAttribute("download",name)}
+        if($("ownerMuxResult"))$("ownerMuxResult").classList.add("show");
+        downloadBlob(blob,name);
+        muxStatus(S("Done! Video downloaded: ","হয়ে গেছে! ভিডিও নেমেছে: ")+name+" ("+fmtMB(blob.size)+")"+
+          (ext==="webm"?S(" — this browser made WebM; Facebook/YouTube accept it, some players may not."," — এই ব্রাউজার WebM বানিয়েছে; Facebook/YouTube নেবে, কিছু প্লেয়ারে নাও চলতে পারে।"):""),"ok");
+      };
+      recorder.onerror=function(){
+        if(finished)return;finished=true;
+        cleanup();
+        muxStatus(S("Making failed in this browser. Try Light quality or a shorter song.","এই ব্রাউজারে বানানো ব্যর্থ। হালকা মান বা ছোট গান দিয়ে চেষ্টা করো।"),"err");
+      };
+
+      if(navigator.wakeLock&&navigator.wakeLock.request){
+        navigator.wakeLock.request("screen").then(function(wl){muxState.wakeLock=wl}).catch(function(){});
+      }
+
+      recorder.start(1000);
+      startedAt=Date.now();
+      var startAt=c.currentTime+0.15;
+      songSrc.start(startAt);
+      if(video&&muxState.visualKind==="video"){
+        var vp=video.play();
+        if(vp&&vp.catch)vp.catch(function(){});
+      }
+      muxStatus(S("Making video… ","ভিডিও বানাচ্ছি… ")+"0:00 / "+fmt(duration)+
+        S(" — keep this tab open."," — এই ট্যাবটা খোলা রাখো।"));
+
+      var lastStatusSec=-1;
+      var drawLoop=function(now){
+        if(!muxState.busy)return;
+        if(now-lastDraw>=1000/fps){lastDraw=now;muxDrawFrame()}
+        var elapsed=(Date.now()-startedAt)/1000;
+        if(bar)bar.style.width=Math.min(100,(elapsed/duration)*100)+"%";
+        var sec=Math.floor(elapsed);
+        if(sec!==lastStatusSec){
+          lastStatusSec=sec;
+          muxStatus(S("Making video… ","ভিডিও বানাচ্ছি… ")+fmt(Math.min(elapsed,duration))+" / "+fmt(duration)+
+            S(" — keep this tab open."," — এই ট্যাবটা খোলা রাখো।"));
+        }
+        muxState.raf=requestAnimationFrame(drawLoop);
+      };
+      muxState.raf=requestAnimationFrame(drawLoop);
+
+      endTimer=setTimeout(function(){
+        if(recorder.state!=="inactive"){try{recorder.stop()}catch(e){}}
+      },duration*1000+350);
+    }).catch(function(err){
+      muxState.busy=false;
+      ownerBusy=false;
+      syncOwnerButtons();syncMuxButtons();
+      if(err&&err.message==="cancelled"){
+        muxStatus(S("Stopped. Nothing was downloaded.","থামানো হয়েছে। কিছু নামেনি।"));
+      }else{
+        muxStatus(S("Could not make the video: ","ভিডিও বানানো গেল না: ")+
+          (err&&err.message?err.message:S("the audio file could not be read. Try MP3 or WAV.","অডিও ফাইলটা পড়া গেল না। MP3 বা WAV দিয়ে চেষ্টা করো।")),"err");
+      }
+    });
+  }
+  if($("ownerMuxExportBtn"))$("ownerMuxExportBtn").addEventListener("click",muxExport);
+
+  /* Free mux memory when the tab closes (key wipe already handled above). */
+  window.addEventListener("pagehide",function(){
+    if(muxState.recorder&&muxState.recorder.state!=="inactive"){
+      try{muxState.recorder.stop()}catch(e){}
+    }
+  });
+
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click",function(){muxState.staticDirty=true;muxDrawFrame()});
+  });
+  muxSetRatio("9:16");
+  syncMuxButtons();
+
+  updateKeyBadge();
+})();
+/* OWNER-AI-JS-END */
 
 karaRender();
 setLang("en");

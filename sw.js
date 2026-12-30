@@ -2,7 +2,7 @@
    Not Light. Not Darkness. The Space Between.
    © All Rights Reserved by @VeloxCantu */
 
-const CACHE = 'vc-studio-v2';
+const CACHE = 'vc-studio-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
