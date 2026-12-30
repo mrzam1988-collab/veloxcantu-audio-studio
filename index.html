@@ -198,6 +198,27 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
   padding:9px 14px;font-size:13.5px;font-weight:700;z-index:90;display:none;word-break:break-word;
   box-shadow:0 12px 32px rgba(0,0,0,.65);text-align:center}
 #nameToast.show{display:block}
+
+/* song report */
+.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.report-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.report-card .k{color:var(--muted);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.report-card .v{color:var(--accent2);font-size:21px;font-weight:900;margin:3px 0;overflow-wrap:anywhere}
+.report-card .s{color:var(--muted);font-size:13px;line-height:1.5}
+.bar-row{display:grid;grid-template-columns:118px minmax(0,1fr) 52px;gap:9px;align-items:center;margin:7px 0;font-size:13.5px}
+.bar-row .bl{color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:13px;background:#0a0e18;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#5b7fa6,var(--accent2));border-radius:7px}
+.bar-row .bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:800}
+.report-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14.5px}
+.report-table td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.report-table td:first-child{color:var(--muted);font-weight:700;width:42%}
+.report-table td:last-child{color:var(--text);overflow-wrap:anywhere}
+.inst-row{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.inst-row b{color:var(--accent2)}
+.inst-row .why{color:var(--muted);font-size:13.5px;flex:1 1 180px;line-height:1.55}
+.pill{display:inline-block;border:1px solid var(--accent);color:var(--accent2);background:var(--accent-soft);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+@media(max-width:520px){.bar-row{grid-template-columns:92px minmax(0,1fr) 46px}.report-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -599,6 +620,26 @@ h3.sub{margin:20px 0 4px;color:var(--accent2);font-size:17px}
     <div class="status" id="splitTimeStatus"></div>
   </section>
 
+  <!-- SONG REPORT -->
+  <section class="card panel" id="panel-report">
+    <h2 data-en="Song Report" data-bn="গানের প্রতিবেদন">Song Report</h2>
+    <p class="desc" data-en="Upload an MP3 or any audio file and get a full report: BPM, key/scale, loudness, energy, style and likely instruments. Everything is analyzed on this device — the file is never uploaded anywhere." data-bn="MP3 বা যেকোনো অডিও ফাইল দাও, পুরো প্রতিবেদন পাবে: BPM, সুরের মাপ (key/scale), শব্দের জোর, শক্তি, ধরন আর সম্ভাব্য যন্ত্র। সব হিসাব এই যন্ত্রেই হয় — ফাইল কোথাও পাঠানো হয় না।">Upload an MP3 or any audio file and get a full report: BPM, key/scale, loudness, energy, style and likely instruments. Everything is analyzed on this device — the file is never uploaded anywhere.</p>
+    <div class="row">
+      <input type="file" id="reportFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
+    </div>
+    <div class="file-name trunc" id="reportFileName" title=""></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="reportAnalyzeBtn" type="button" disabled data-en="Make full report" data-bn="পুরো প্রতিবেদন বানাও">Make full report</button>
+      <button class="btn dark" id="reportUseMainBtn" type="button" disabled data-en="Use loaded track" data-bn="লোড করা গানটা নাও">Use loaded track</button>
+      <button class="btn ghost" id="reportCopyBtn" type="button" disabled data-en="Copy report" data-bn="প্রতিবেদন কপি করো">Copy report</button>
+      <button class="btn ghost" id="reportDownloadBtn" type="button" disabled data-en="Download report (.txt)" data-bn="প্রতিবেদন নামাও (.txt)">Download report (.txt)</button>
+    </div>
+    <canvas class="wave small" id="reportWave" width="1000" height="180" style="margin-top:14px" aria-label="Song waveform"></canvas>
+    <div class="note" data-en="Honest note: BPM, key, style and instruments are smart estimates from the sound itself, not certain facts. Confirm by ear before releasing." data-bn="সত্যি কথা: BPM, সুর, ধরন আর যন্ত্র — এগুলো শব্দ শুনে করা বুদ্ধিমান আন্দাজ, নিশ্চিত তথ্য নয়। প্রকাশের আগে কানে মিলিয়ে নাও।">Honest note: BPM, key, style and instruments are smart estimates from the sound itself, not certain facts. Confirm by ear before releasing.</div>
+    <div id="reportOut"></div>
+    <div class="status" id="reportStatus"></div>
+  </section>
+
   <footer>
     <b>VeloxCantu</b> Audio Studio · <span id="footerMode">Under Testing</span><br>
     <span style="font-style:italic;color:var(--accent)">Not Light. Not Darkness. The Space Between.</span><br>
@@ -833,7 +874,7 @@ function tr(msg){
   if(m=msg.match(/^রেকর্ড তৈরি \((.+)\)।/))return "Recording ready ("+m[1]+"). Mix it with the song in Studio.";
   return msg;
 }
-var SKIP_SEL="script,style,.status,.stats-out,.karaoke-stage,.lang-toggle,#lockError,#mainMeta,#mainName,#lane1Name,#lane2Name,#cutEndVal,.t-name,.grow,nav.tools small,[data-en][data-bn],#nameToast,.motto,.lock-motto";
+var SKIP_SEL="script,style,.status,.stats-out,.karaoke-stage,.lang-toggle,#lockError,#mainMeta,#mainName,#lane1Name,#lane2Name,#cutEndVal,.t-name,.grow,nav.tools small,[data-en][data-bn],#nameToast,.motto,.lock-motto,#reportOut,#reportFileName";
 function applyLang(root){
   root=root||document.body;
   root.querySelectorAll("[data-en][data-bn]").forEach(function(el){
@@ -877,7 +918,7 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 var unlocked=false;
 function openStudioUI(){
   unlocked=true;$("lock").classList.add("hidden");$("app").classList.add("open");$("app").removeAttribute("aria-hidden");window.scrollTo(0,0);
-  drawWave($("mainWave"),null);drawWave($("lane1Wave"),null);drawWave($("lane2Wave"),null);drawWave($("recWave"),null);
+  drawWave($("mainWave"),null);drawWave($("lane1Wave"),null);drawWave($("lane2Wave"),null);drawWave($("recWave"),null);drawWave($("reportWave"),null);
   syncButtons();
 }
 function tryUnlock(){
@@ -1203,6 +1244,7 @@ var TOOLS=[
  ["splitter","Splitter","ভাগ করো","M12 3v6M12 9L5 20M12 9l7 11"],
  ["pitcher","Pitcher","সুর বদলাও","M6 20V9M6 9l4-4M12 20V5M18 20v-8M18 12l-4 4"],
  ["keybpm","Key & BPM","মাপ ও তাল","M5 19V6l11-2v13M5 19a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM16 17a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"],
+ ["report","Song Report","প্রতিবেদন","M5 20V10M12 20V4M19 20v-7M3 20h18"],
  ["cutter","Cutter","কাটো","M6 6l12 12M18 6L6 18M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],
  ["joiner","Joiner","জোড়া দাও","M4 12h7M13 12h7M11 8v8M13 8v8"],
  ["convert","Convert","রূপান্তর","M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"],
@@ -1361,23 +1403,39 @@ $("pitchExportBtn").addEventListener("click",function(){
 });
 
 /* ---------- key & bpm ---------- */
+var lastBpmDetail=null;
 function estimateBPM(buffer){
   var ch=buffer.getChannelData(0),sr=buffer.sampleRate,hop=1024;
   var frames=Math.floor(ch.length/hop),energy=new Float32Array(frames);
   for(var i=0;i<frames;i++){var s=0;for(var j=0;j<hop;j+=8){var v=ch[i*hop+j]||0;s+=v*v}energy[i]=s}
   var onset=new Float32Array(frames);
   for(var k=1;k<frames;k++)onset[k]=Math.max(0,energy[k]-energy[k-1]);
-  var hopSec=hop/sr,best=null;
+  var hopSec=hop/sr,best=null,allScores=[];
   for(var bpm=50;bpm<=200;bpm+=0.5){
     var lag=Math.round(60/bpm/hopSec),score=0,count=0;
     for(var t=lag;t<frames;t+=1){score+=onset[t]*onset[t-lag];count++}
     score/=Math.max(1,count);
     /* prefer the common 70–160 range a little */
     if(bpm>=70&&bpm<=160)score*=1.15;
+    allScores.push({bpm:bpm,score:score});
     if(!best||score>best.score)best={bpm:bpm,score:score};
+  }
+  if(best&&allScores.length){
+    /* half/double correction: prefer the musical tempo when scores are close */
+    var near=function(target){var out=null;
+      allScores.forEach(function(x){if(Math.abs(x.bpm-target)<=1&&(!out||x.score>out.score))out=x});
+      return out};
+    if(best.bpm<85){var dbl=near(best.bpm*2);
+      if(dbl&&dbl.score>=best.score*(best.bpm<72?0.40:0.68))best={bpm:dbl.bpm,score:dbl.score};}
+    else if(best.bpm>165){var half=near(best.bpm/2);
+      if(half&&half.score>=best.score*0.80)best={bpm:half.bpm,score:half.score};}
+    var meanScore=allScores.reduce(function(x,y){return x+y.score},0)/allScores.length;
+    var conf=meanScore>0?0.35+(best.score/meanScore-1)*0.22:0.4;
+    lastBpmDetail={bpm:best.bpm,confidence:Math.max(0.3,Math.min(0.92,conf))};
   }
   return best?best.bpm:null;
 }
+var lastKeyDetail=null;
 function estimateKey(buffer){
   var s=stereo(buffer),sr=buffer.sampleRate,totalLen=s[0].length;
   var chroma=new Float32Array(12);
@@ -1406,12 +1464,19 @@ function estimateKey(buffer){
   var major=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
   var minor=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
   var names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-  var best=null;
+  var best=null,keyScores=[];
   for(var root=0;root<12;root++){
     [["major",major],["minor",minor]].forEach(function(pair){
       var score=0;for(var i=0;i<12;i++)score+=chroma[(root+i)%12]*pair[1][i];
+      keyScores.push(score);
       if(!best||score>best.score)best={score:score,label:names[root]+" "+pair[0]};
     });
+  }
+  if(best&&keyScores.length){
+    var sorted=keyScores.slice().sort(function(a,b){return b-a});
+    var margin=sorted[0]>0?1-(sorted[1]||0)/sorted[0]:0;
+    lastKeyDetail={label:best.label,
+      confidence:Math.max(0.3,Math.min(0.92,0.38+margin*1.6))};
   }
   return best?best.label:null;
 }
@@ -2133,7 +2198,8 @@ $("splitBtn").addEventListener("click",function(){
 
 /* ---------- language refresh of dynamic bits ---------- */
 function refreshDynamic(){
-  updateStats();fxLabels();renderMixTracks();
+  updateStats();
+  if(typeof renderReport==="function"&&typeof reportData!=="undefined"&&reportData)renderReport();fxLabels();renderMixTracks();
   if(!mainBuffer){
     drawWave($("mainWave"),null);
     $("mainName").textContent=S("No track loaded yet","এখনো কোনো গান দেওয়া হয়নি");
@@ -2192,6 +2258,425 @@ $("karaStartBtn").addEventListener("click",function(){
   },300);
   setStatus("karaStatus","সুর বাজছে — গাও! লাইন নিজে এগোবে, দরকারে বোতাম চাপো।","ok");
 });
+
+/* ---------- song report ---------- */
+var reportBuffer=null,reportMeta=null,reportData=null,reportText="";
+function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clamp01(x){return Math.max(0,Math.min(1,x))}
+function pct(x){return Math.round(clamp01(x)*100)+"%"}
+function fmtBytes(n){
+  if(!n&&n!==0)return "—";
+  if(n<1024)return n+" B";
+  if(n<1048576)return (n/1024).toFixed(1)+" KB";
+  return (n/1048576).toFixed(2)+" MB";
+}
+function sliceBuffer(buffer,maxSec){
+  if(buffer.duration<=maxSec)return buffer;
+  var sr=buffer.sampleRate,start=Math.floor((buffer.duration-maxSec)/2*sr);
+  var len=Math.floor(maxSec*sr),chans=[];
+  for(var c=0;c<Math.min(2,buffer.numberOfChannels);c++)
+    chans.push(buffer.getChannelData(c).slice(start,start+len));
+  return makeBuffer(chans,sr);
+}
+function spectralProfile(buffer){
+  var s=stereo(buffer),sr=buffer.sampleRate,N=2048;
+  var bands=[
+    ["sub","Sub bass","সাব বেস",20,60],["bass","Bass","বেস",60,250],
+    ["lowmid","Low-mid","নিচু-মাঝ",250,500],["mid","Mid / vocal","মাঝ / কণ্ঠ",500,2000],
+    ["upper","Upper-mid","উঁচু-মাঝ",2000,6000],["treble","Treble","চিকন",6000,12000],
+    ["air","Air","হাওয়া (air)",12000,20000]
+  ];
+  var energy=bands.map(function(){return 0});
+  var total=0,centNum=0,centDen=0,flatSum=0,frames=0;
+  var maxFrames=110,span=Math.max(1,s[0].length-N);
+  var step=Math.max(1024,Math.floor(span/maxFrames));
+  var re=new Float64Array(N),im=new Float64Array(N);
+  var rollBins=new Float64Array(N/2);
+  for(var start=0;start+N<=s[0].length;start+=step){
+    var i,k;
+    for(i=0;i<N;i++){
+      re[i]=(s[0][start+i]+s[1][start+i])*0.5*(0.5-0.5*Math.cos(2*Math.PI*i/N));im[i]=0;
+    }
+    fft(re,im);
+    var logSum=0,magSum=0,count=0;
+    for(k=1;k<N/2;k++){
+      var freq=k*sr/N;if(freq<20||freq>20000)continue;
+      var mag=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+      var e=mag*mag;
+      total+=e;centNum+=freq*mag;centDen+=mag;rollBins[k]+=e;
+      logSum+=Math.log(mag+1e-12);magSum+=mag;count++;
+      for(var b=0;b<bands.length;b++){
+        if(freq>=bands[b][3]&&freq<bands[b][4]){energy[b]+=e;break}
+      }
+    }
+    if(count&&magSum>0)flatSum+=Math.exp(logSum/count)/(magSum/count);
+    frames++;
+    if(frames>=maxFrames)break;
+  }
+  var bandOut=bands.map(function(b,i){
+    return {id:b[0],en:b[1],bn:b[2],range:b[3]+"–"+b[4]+" Hz",
+      share:total>0?energy[i]/total:0};
+  });
+  var rollTotal=0;for(var r=0;r<rollBins.length;r++)rollTotal+=rollBins[r];
+  var acc=0,rolloff=sr/2;
+  for(var r2=0;r2<rollBins.length;r2++){acc+=rollBins[r2];
+    if(rollTotal>0&&acc>=rollTotal*0.85){rolloff=r2*sr/N;break}}
+  return {bands:bandOut,centroid:centDen>0?centNum/centDen:0,rolloff:rolloff,
+    flatness:frames?flatSum/frames:0};
+}
+function dynamicsProfile(buffer){
+  var s=stereo(buffer),sr=buffer.sampleRate;
+  var frameLen=Math.max(1,Math.floor(sr*0.1));
+  var frames=Math.floor(s[0].length/frameLen),dbs=[];
+  var stepF=frames>3000?Math.ceil(frames/3000):1;
+  for(var f=0;f<frames;f+=stepF){
+    var sum=0,n=0;
+    for(var i=0;i<frameLen;i+=16){
+      var idx=f*frameLen+i;if(idx>=s[0].length)break;
+      sum+=(s[0][idx]*s[0][idx]+s[1][idx]*s[1][idx])/2;n++;
+    }
+    var rms=Math.sqrt(sum/Math.max(1,n));
+    dbs.push(rms>0?20*Math.log10(rms):-90);
+  }
+  dbs.sort(function(a,b){return a-b});
+  function q(p){return dbs.length?dbs[Math.min(dbs.length-1,Math.floor(p*dbs.length))]:-90}
+  /* onset / transient rate */
+  var hop=1024,ch=s[0],nf=Math.floor(ch.length/hop),en=new Float32Array(nf);
+  for(var a=0;a<nf;a++){var ss=0;for(var j=0;j<hop;j+=8){var v=ch[a*hop+j]||0;ss+=v*v}en[a]=ss}
+  var onsets=[];
+  for(var k2=2;k2<nf-1;k2++){
+    var rise=en[k2]-en[k2-1];
+    if(rise>0&&rise>=en[k2+1]-en[k2]&&en[k2]>1e-5)onsets.push({t:k2*hop/sr,v:rise});
+  }
+  onsets.sort(function(x,y){return y.v-x.v});
+  var keep=onsets.slice(0,Math.max(10,Math.floor(buffer.duration*4)));
+  keep.sort(function(x,y){return x.t-y.t});
+  var gaps=[];
+  for(var g=1;g<keep.length;g++){var gap=keep[g].t-keep[g-1].t;if(gap>0.08&&gap<2)gaps.push(gap)}
+  var meanGap=gaps.length?gaps.reduce(function(x,y){return x+y},0)/gaps.length:0;
+  var varGap=0;
+  gaps.forEach(function(x){varGap+=(x-meanGap)*(x-meanGap)});
+  var regularity=meanGap>0?clamp01(1-Math.sqrt(varGap/Math.max(1,gaps.length))/meanGap):0;
+  /* stereo: correlation + center/side */
+  var sumLR=0,sumL=0,sumR=0,sumMid=0,sumSide=0,cnt=0;
+  for(var m=0;m<s[0].length;m+=32){
+    var L=s[0][m],R=s[1][m];
+    sumLR+=L*R;sumL+=L*L;sumR+=R*R;
+    var mid=(L+R)/2,side=(L-R)/2;sumMid+=mid*mid;sumSide+=side*side;cnt++;
+  }
+  var corr=(sumL>0&&sumR>0)?sumLR/Math.sqrt(sumL*sumR):1;
+  return {p10:q(0.10),p50:q(0.50),p95:q(0.95),range:q(0.95)-q(0.10),
+    onsetRate:buffer.duration>0?keep.length/buffer.duration:0,
+    regularity:regularity,correlation:corr,
+    sideShare:(sumMid+sumSide)>0?sumSide/(sumMid+sumSide):0,
+    centerShare:(sumMid+sumSide)>0?sumMid/(sumMid+sumSide):0};
+}
+function analyzeSong(buffer,meta){
+  var work=sliceBuffer(buffer,180);
+  var st=audioStats(buffer);
+  var bpm=estimateBPM(work);
+  var bpmConf=(typeof lastBpmDetail!=="undefined"&&lastBpmDetail)?lastBpmDetail.confidence:0.5;
+  var key=estimateKey(work);
+  var keyConf=(typeof lastKeyDetail!=="undefined"&&lastKeyDetail)?lastKeyDetail.confidence:0.5;
+  var spec=spectralProfile(work);
+  var dyn=dynamicsProfile(work);
+  var band={};spec.bands.forEach(function(b){band[b.id]=b.share});
+  var bassShare=(band.sub||0)+(band.bass||0);
+  var midShare=(band.lowmid||0)+(band.mid||0);
+  var highShare=(band.treble||0)+(band.air||0);
+  var loudScore=clamp01((st.lufs+26)/16);
+  var onsetScore=clamp01(dyn.onsetRate/4);
+  var brightScore=clamp01((spec.centroid-800)/4200);
+  var energy=clamp01(0.45*loudScore+0.35*onsetScore+0.20*brightScore);
+  var bpmDance=bpm?clamp01(1-Math.abs(bpm-118)/62):0.3;
+  if(bpm&&bpm>=140&&bpm<=175)bpmDance=Math.max(bpmDance,0.55);
+  var dance=clamp01(0.34*bpmDance+0.26*dyn.regularity+0.22*clamp01(bassShare*2.4)+0.18*energy);
+  var tempoFeel=!bpm?"—":bpm<82?"slow":bpm<112?"medium":bpm<140?"fast":"very fast";
+  var brightness=spec.centroid<1200?"dark / warm":spec.centroid<2600?"balanced":
+    spec.centroid<4200?"bright":"very bright";
+  /* style guess (estimate) */
+  var styles=[];
+  function addStyle(en,bn,score,whyEn,whyBn){styles.push({en:en,bn:bn,score:Math.max(0,score),whyEn:whyEn,whyBn:whyBn})}
+  addStyle("EDM / Dance","EDM / ড্যান্স",
+    (bpm>=118&&bpm<=140?0.34:0)+0.24*clamp01(bassShare*2.2)+0.22*dance+0.20*energy,
+    "steady dance tempo, strong bass, high energy","স্থির নাচের তাল, জোরালো বেস, বেশি শক্তি");
+  addStyle("Pop","পপ",
+    (bpm>=92&&bpm<=132?0.30:0.08)+0.24*clamp01(midShare*1.8)+0.22*(1-Math.abs(energy-0.6))+0.14*dance,
+    "mid-tempo, vocal-range mids, balanced sound","মাঝারি তাল, কণ্ঠের জায়গায় জোর, ভারসাম্যপূর্ণ শব্দ");
+  addStyle("Hip-Hop / Trap","হিপ-হপ / ট্র্যাপ",
+    ((bpm>=62&&bpm<=102)||(bpm>=138&&bpm<=172)?0.30:0)+0.34*clamp01(((band.sub||0)*3.2))+0.18*clamp01(bassShare*2)+0.10*(1-brightScore),
+    "deep sub-bass and a slower/heavy groove","গভীর সাব-বেস আর ভারী ধীর ছন্দ");
+  addStyle("Rock / Band","রক / ব্যান্ড",
+    0.26*clamp01(((band.lowmid||0)+(band.upper||0))*2.4)+0.24*energy+0.18*(1-clamp01(dyn.range/28))+0.16*brightScore,
+    "guitar-range mids, loud and dense mix","গিটারের জায়গায় জোর, জোরালো ঘন মিক্স");
+  addStyle("Ballad / Acoustic","ব্যালাড / অ্যাকুস্টিক",
+    (bpm&&bpm<96?0.30:0.05)+0.26*(1-onsetScore)+0.24*clamp01(dyn.range/26)+0.14*(1-clamp01(bassShare*2.2)),
+    "slow tempo, soft attacks, wide dynamics","ধীর তাল, নরম আঘাত, ওঠানামা বেশি");
+  addStyle("Cinematic / Ambient","সিনেমাটিক / অ্যাম্বিয়েন্ট",
+    0.30*(1-onsetScore)+0.26*clamp01(dyn.range/30)+0.20*(1-energy)+0.14*(1-brightScore),
+    "few sharp hits, spacious and dynamic","তীক্ষ্ণ আঘাত কম, খোলামেলা আর ওঠানামাময়");
+  addStyle("Folk / Traditional feel","লোক / ঐতিহ্যবাহী ভাব",
+    0.24*clamp01(midShare*1.7)+0.20*(1-clamp01(bassShare*2.4))+0.18*(1-onsetScore)+0.14*clamp01(dyn.range/24),
+    "natural mids, light bass, gentle rhythm","স্বাভাবিক মাঝের শব্দ, হালকা বেস, নরম ছন্দ");
+  styles.sort(function(a,b){return b.score-a.score});
+  var styleTotal=styles.reduce(function(x,y){return x+y.score},0)||1;
+  styles.forEach(function(x){x.share=x.score/styleTotal});
+  /* instruments guess (estimate) */
+  var inst=[];
+  function addInst(en,bn,level,whyEn,whyBn){
+    inst.push({en:en,bn:bn,level:clamp01(level),whyEn:whyEn,whyBn:whyBn})}
+  addInst("Kick / deep bass","কিক / গভীর বেস",clamp01(((band.sub||0)*3.4+(band.bass||0)*1.4)),
+    "sub + bass energy "+pct(bassShare),"সাব + বেস শক্তি "+pct(bassShare));
+  addInst("Bass guitar / synth bass","বেস গিটার / সিন্থ বেস",clamp01((band.bass||0)*2.6+(band.lowmid||0)*0.7),
+    "bass band "+pct(band.bass||0),"বেস অংশ "+pct(band.bass||0));
+  addInst("Drums / percussion","ড্রাম / পারকাশন",clamp01(0.55*onsetScore+0.45*clamp01(highShare*3)),
+    "transient rate "+dyn.onsetRate.toFixed(1)+"/s","আঘাতের হার "+dyn.onsetRate.toFixed(1)+"/সেকেন্ড");
+  addInst("Vocals (lead voice)","কণ্ঠ (মূল গলা)",clamp01(0.55*clamp01((band.mid||0)*2.2)+0.45*clamp01(dyn.centerShare*1.15)),
+    "center + vocal-range mids","মাঝখানে + কণ্ঠের জায়গায় শক্তি");
+  addInst("Piano / keys","পিয়ানো / কিজ",clamp01(0.5*clamp01(midShare*1.7)+0.5*clamp01(dyn.range/26)),
+    "wide midrange with dynamics","ওঠানামাসহ চওড়া মাঝের শব্দ");
+  addInst("Guitar (acoustic/electric)","গিটার (অ্যাকুস্টিক/ইলেকট্রিক)",
+    clamp01(((band.lowmid||0)*2.0+(band.upper||0)*1.2)),
+    "low-mid + upper-mid body","নিচু-মাঝ + উঁচু-মাঝের গায়ে জোর");
+  addInst("Strings / pad","স্ট্রিং / প্যাড",clamp01(0.55*(1-onsetScore)+0.45*clamp01(midShare*1.6)),
+    "sustained midrange, soft attacks","টানা মাঝের শব্দ, নরম আঘাত");
+  addInst("Synth / electronic layers","সিন্থ / ইলেকট্রনিক স্তর",
+    clamp01(0.45*brightScore+0.35*clamp01(dyn.sideShare*2.4)+0.20*clamp01(spec.flatness*2.2)),
+    "brightness + stereo width","উজ্জ্বলতা + স্টেরিও চওড়া ভাব");
+  addInst("Hi-hat / cymbals","হাই-হ্যাট / সিম্বাল",clamp01(highShare*3.4),
+    "treble + air "+pct(highShare),"চিকন + হাওয়া "+pct(highShare));
+  inst.sort(function(a,b){return b.level-a.level});
+  return {
+    name:meta&&meta.name?meta.name:mainName||"song",
+    size:meta?meta.size:null,type:meta?meta.type:"",
+    duration:buffer.duration,sampleRate:buffer.sampleRate,
+    channels:buffer.numberOfChannels,
+    bitrate:meta&&meta.size&&buffer.duration>0?meta.size*8/buffer.duration/1000:null,
+    bpm:bpm,bpmConf:bpmConf,key:key,keyConf:keyConf,
+    lufs:st.lufs,peakDb:st.peakDb,rmsDb:st.rmsDb,crest:st.crest,
+    dynRange:dyn.range,p10:dyn.p10,p95:dyn.p95,
+    tempoFeel:tempoFeel,energy:energy,dance:dance,
+    centroid:spec.centroid,rolloff:spec.rolloff,flatness:spec.flatness,
+    brightness:brightness,bands:spec.bands,
+    bassShare:bassShare,midShare:midShare,highShare:highShare,
+    onsetRate:dyn.onsetRate,regularity:dyn.regularity,
+    correlation:dyn.correlation,sideShare:dyn.sideShare,
+    styles:styles.slice(0,3),instruments:inst
+  };
+}
+function levelWord(x){
+  if(x>=0.66)return S("Likely","সম্ভবত আছে");
+  if(x>=0.42)return S("Possible","থাকতে পারে");
+  return S("Unlikely","সম্ভাবনা কম");
+}
+function tempoWord(t){
+  var map={"slow":S("Slow","ধীর"),"medium":S("Medium","মাঝারি"),
+    "fast":S("Fast","দ্রুত"),"very fast":S("Very fast","খুব দ্রুত")};
+  return map[t]||t;
+}
+function brightWord(t){
+  var map={"dark / warm":S("Dark / warm","গাঢ় / উষ্ণ"),"balanced":S("Balanced","ভারসাম্যপূর্ণ"),
+    "bright":S("Bright","উজ্জ্বল"),"very bright":S("Very bright","খুব উজ্জ্বল")};
+  return map[t]||t;
+}
+function buildReportText(d){
+  var L=[];
+  L.push(S("VeloxCantu Audio Studio — Song Report","VeloxCantu Audio Studio — গানের প্রতিবেদন"));
+  L.push("================================");
+  L.push(S("File: ","ফাইল: ")+d.name);
+  if(d.size!=null)L.push(S("File size: ","ফাইলের আকার: ")+fmtBytes(d.size)+
+    (d.bitrate?"  (~"+Math.round(d.bitrate)+" kbps)":""));
+  L.push(S("Duration: ","দৈর্ঘ্য: ")+fmt(d.duration)+" ("+d.duration.toFixed(1)+"s)");
+  L.push(S("Sample rate: ","স্যাম্পল রেট: ")+d.sampleRate+" Hz");
+  L.push(S("Channels: ","চ্যানেল: ")+d.channels+(d.channels>1?" (stereo)":" (mono)"));
+  L.push("");
+  L.push(S("BPM (estimate): ","BPM (আন্দাজ): ")+(d.bpm?Math.round(d.bpm):"—")+
+    "  ["+S("confidence ","নিশ্চয়তা ")+pct(d.bpmConf)+"]"+
+    (d.bpm?"  "+S("half/double: ","অর্ধেক/দ্বিগুণ: ")+Math.round(d.bpm/2)+"/"+Math.round(d.bpm*2):""));
+  L.push(S("Key / scale (estimate): ","সুর / স্কেল (আন্দাজ): ")+(d.key||"—")+
+    "  ["+S("confidence ","নিশ্চয়তা ")+pct(d.keyConf)+"]");
+  L.push(S("Tempo feel: ","তালের ভাব: ")+tempoWord(d.tempoFeel));
+  L.push(S("Energy: ","শক্তি: ")+Math.round(d.energy*100)+"/100");
+  L.push(S("Danceability (estimate): ","নাচের ভাব (আন্দাজ): ")+Math.round(d.dance*100)+"/100");
+  L.push("");
+  L.push(S("Loudness (approx.): ","শব্দের জোর (আন্দাজ): ")+d.lufs.toFixed(1)+" LUFS");
+  L.push(S("Peak: ","Peak: ")+fmtDb(d.peakDb)+"   RMS: "+fmtDb(d.rmsDb));
+  L.push(S("Dynamic range: ","ওঠানামার পরিসর: ")+d.dynRange.toFixed(1)+" dB"+
+    "  (crest "+d.crest.toFixed(1)+" dB)");
+  L.push(S("Brightness: ","উজ্জ্বলতা: ")+brightWord(d.brightness)+
+    "  (centroid "+Math.round(d.centroid)+" Hz, rolloff "+Math.round(d.rolloff)+" Hz)");
+  L.push(S("Stereo width: ","স্টেরিও চওড়া: ")+pct(d.sideShare)+
+    "  ("+S("correlation ","মিল ")+d.correlation.toFixed(2)+")");
+  L.push("");
+  L.push(S("Frequency balance:","শব্দের ভারসাম্য:"));
+  d.bands.forEach(function(b){
+    L.push("  "+(LANG==="bn"?b.bn:b.en)+" ("+b.range+"): "+pct(b.share));
+  });
+  L.push("");
+  L.push(S("Likely style (estimate):","সম্ভাব্য ধরন (আন্দাজ):"));
+  d.styles.forEach(function(x){
+    L.push("  "+(LANG==="bn"?x.bn:x.en)+" — "+pct(x.share)+
+      " ("+(LANG==="bn"?x.whyBn:x.whyEn)+")");
+  });
+  L.push("");
+  L.push(S("Likely instruments (estimate, not certain):","সম্ভাব্য যন্ত্র (আন্দাজ, নিশ্চিত নয়):"));
+  d.instruments.forEach(function(x){
+    L.push("  "+(LANG==="bn"?x.bn:x.en)+" — "+levelWord(x.level)+
+      " ("+Math.round(x.level*100)+"%) — "+(LANG==="bn"?x.whyBn:x.whyEn));
+  });
+  L.push("");
+  L.push(S("Note: BPM, key, style and instruments are estimates from the sound. Confirm by ear.",
+           "নোট: BPM, সুর, ধরন আর যন্ত্র শব্দ থেকে করা আন্দাজ। কানে মিলিয়ে নিশ্চিত হও।"));
+  return L.join("\n");
+}
+function barRow(label,share){
+  return '<div class="bar-row"><span class="bl">'+escHtml(label)+'</span>'+
+    '<span class="bar-track"><span class="bar-fill" style="display:block;width:'+
+    Math.round(clamp01(share)*100)+'%"></span></span>'+
+    '<span class="bv">'+pct(share)+'</span></div>';
+}
+function renderReport(){
+  var out=$("reportOut");if(!out)return;
+  if(!reportData){out.innerHTML="";reportText="";syncButtons();return}
+  var d=reportData;
+  reportText=buildReportText(d);
+  function card(k,v,s){
+    return '<div class="report-card"><div class="k">'+escHtml(k)+'</div>'+
+      '<div class="v">'+escHtml(v)+'</div><div class="s">'+escHtml(s||"")+'</div></div>';
+  }
+  var html="";
+  html+='<div class="report-grid">';
+  html+=card("BPM",d.bpm?String(Math.round(d.bpm)):"—",
+    S("estimate · confidence ","আন্দাজ · নিশ্চয়তা ")+pct(d.bpmConf)+
+    (d.bpm?" · "+Math.round(d.bpm/2)+"/"+Math.round(d.bpm*2):""));
+  html+=card(S("Key / scale","সুর / স্কেল"),d.key||"—",
+    S("estimate · confidence ","আন্দাজ · নিশ্চয়তা ")+pct(d.keyConf));
+  html+=card(S("Tempo feel","তালের ভাব"),tempoWord(d.tempoFeel),
+    S("energy ","শক্তি ")+Math.round(d.energy*100)+"/100");
+  html+=card(S("Danceability","নাচের ভাব"),Math.round(d.dance*100)+"/100",
+    S("estimate","আন্দাজ"));
+  html+=card(S("Loudness","শব্দের জোর"),d.lufs.toFixed(1)+" LUFS",
+    S("approx. · peak ","আন্দাজ · peak ")+fmtDb(d.peakDb));
+  html+=card(S("Dynamic range","ওঠানামা"),d.dynRange.toFixed(1)+" dB",
+    "RMS "+fmtDb(d.rmsDb)+" · crest "+d.crest.toFixed(1)+" dB");
+  html+=card(S("Brightness","উজ্জ্বলতা"),brightWord(d.brightness),
+    Math.round(d.centroid)+" Hz centroid");
+  html+=card(S("Style (est.)","ধরন (আন্দাজ)"),
+    d.styles.length?(LANG==="bn"?d.styles[0].bn:d.styles[0].en):"—",
+    d.styles.length?pct(d.styles[0].share):"");
+  html+="</div>";
+  html+='<h3 class="sub">'+escHtml(S("File & sound","ফাইল ও শব্দ"))+"</h3>";
+  html+='<table class="report-table">';
+  function row(k,v){return "<tr><td>"+escHtml(k)+"</td><td>"+escHtml(v)+"</td></tr>"}
+  html+=row(S("File","ফাইল"),d.name);
+  if(d.size!=null)html+=row(S("File size","ফাইলের আকার"),fmtBytes(d.size)+
+    (d.bitrate?"  (~"+Math.round(d.bitrate)+" kbps)":""));
+  html+=row(S("Duration","দৈর্ঘ্য"),fmt(d.duration)+" ("+d.duration.toFixed(1)+"s)");
+  html+=row(S("Sample rate","স্যাম্পল রেট"),d.sampleRate+" Hz");
+  html+=row(S("Channels","চ্যানেল"),d.channels+(d.channels>1?" (stereo)":" (mono)"));
+  html+=row(S("Peak / RMS","Peak / RMS"),fmtDb(d.peakDb)+" / "+fmtDb(d.rmsDb));
+  html+=row(S("Stereo width","স্টেরিও চওড়া"),pct(d.sideShare)+
+    " ("+S("correlation ","মিল ")+d.correlation.toFixed(2)+")");
+  html+=row(S("Beat regularity","তালের নিয়ম"),pct(d.regularity)+
+    " · "+S("hits ","আঘাত ")+d.onsetRate.toFixed(1)+"/s");
+  html+="</table>";
+  html+='<h3 class="sub">'+escHtml(S("Frequency balance","শব্দের ভারসাম্য"))+"</h3>";
+  d.bands.forEach(function(b){
+    html+=barRow((LANG==="bn"?b.bn:b.en)+" "+b.range,b.share);
+  });
+  html+='<h3 class="sub">'+escHtml(S("Energy & dance (estimate)","শক্তি ও নাচের ভাব (আন্দাজ)"))+"</h3>";
+  html+=barRow(S("Energy","শক্তি"),d.energy);
+  html+=barRow(S("Danceability","নাচের ভাব"),d.dance);
+  html+=barRow(S("Bass weight","বেসের ওজন"),clamp01(d.bassShare*2.2));
+  html+=barRow(S("Brightness","উজ্জ্বলতা"),clamp01((d.centroid-600)/4600));
+  html+='<h3 class="sub">'+escHtml(S("Likely style (estimate)","সম্ভাব্য ধরন (আন্দাজ)"))+"</h3>";
+  d.styles.forEach(function(x){
+    html+='<div class="inst-row"><b>'+escHtml(LANG==="bn"?x.bn:x.en)+'</b>'+
+      '<span class="pill">'+pct(x.share)+'</span>'+
+      '<span class="why">'+escHtml(LANG==="bn"?x.whyBn:x.whyEn)+"</span></div>";
+  });
+  html+='<h3 class="sub">'+escHtml(S("Likely instruments (estimate — not certain)",
+    "সম্ভাব্য যন্ত্র (আন্দাজ — নিশ্চিত নয়)"))+"</h3>";
+  d.instruments.forEach(function(x){
+    html+='<div class="inst-row"><b>'+escHtml(LANG==="bn"?x.bn:x.en)+'</b>'+
+      '<span class="pill">'+escHtml(levelWord(x.level))+" "+Math.round(x.level*100)+'%</span>'+
+      '<span class="why">'+escHtml(LANG==="bn"?x.whyBn:x.whyEn)+"</span></div>";
+  });
+  out.innerHTML=html;
+  syncButtons();
+}
+function runReport(){
+  var buffer=reportBuffer||mainBuffer;
+  var meta=reportBuffer?reportMeta:{name:mainName,size:null,type:""};
+  if(!buffer){
+    setStatus("reportStatus",S("Upload an MP3 above, or load a track first.",
+      "উপরে MP3 দাও, অথবা আগে গান লোড করো।"),"err");
+    return;
+  }
+  setStatus("reportStatus",S("Analyzing the whole song… may take a moment.",
+    "পুরো গানটা হিসাব করছি… একটু সময় লাগতে পারে।"));
+  drawWave($("reportWave"),buffer);
+  setTimeout(function(){
+    try{
+      reportData=analyzeSong(buffer,meta);
+      renderReport();
+      if(reportData.bpm){$("studioBpm").value=Math.round(reportData.bpm);drawRuler()}
+      setStatus("reportStatus",S("Report ready. Style and instruments are estimates — confirm by ear.",
+        "প্রতিবেদন তৈরি। ধরন আর যন্ত্র আন্দাজ — কানে মিলিয়ে নাও।"),"ok");
+    }catch(e){
+      setStatus("reportStatus",S("Could not analyze that file. Try another MP3/WAV.",
+        "এই ফাইলটা হিসাব করা গেল না। অন্য MP3/WAV দিয়ে চেষ্টা করো।"),"err");
+    }
+  },60);
+}
+$("reportFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  setStatus("reportStatus",S("Reading file…","ফাইল পড়ছি…"));
+  decodeFile(f).then(function(b){
+    reportBuffer=b;
+    reportMeta={name:f.name,size:f.size,type:f.type};
+    var el=$("reportFileName");
+    el.textContent=f.name+" · "+fmtBytes(f.size);el.title=f.name;bindTruncTap(el);
+    drawWave($("reportWave"),b);
+    syncButtons();
+    runReport();
+  }).catch(function(){
+    setStatus("reportStatus",S("Could not read that file. Try MP3/WAV.",
+      "এই ফাইলটা পড়া গেল না। MP3/WAV দিয়ে চেষ্টা করো।"),"err");
+  });
+});
+$("reportAnalyzeBtn").addEventListener("click",runReport);
+$("reportUseMainBtn").addEventListener("click",function(){
+  if(!mainBuffer)return;
+  reportBuffer=null;reportMeta=null;
+  var el=$("reportFileName");
+  el.textContent=mainName;el.title=mainName;bindTruncTap(el);
+  syncButtons();runReport();
+});
+$("reportCopyBtn").addEventListener("click",function(){
+  if(!reportText)return;
+  function done(){setStatus("reportStatus",S("Report copied.","প্রতিবেদন কপি হলো।"),"ok")}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=reportText;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}
+    catch(e){setStatus("reportStatus",S("Copy failed — download the .txt instead.",
+      "কপি হলো না — .txt নামিয়ে নাও।"),"err")}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(reportText).then(done).catch(fallback);
+  else fallback();
+});
+$("reportDownloadBtn").addEventListener("click",function(){
+  if(!reportText)return;
+  downloadBlob(new Blob([reportText],{type:"text/plain;charset=utf-8"}),
+    baseName(reportData?reportData.name:"song")+"-report.txt");
+  setStatus("reportStatus",S("Report downloaded.","প্রতিবেদন নামল।"),"ok");
+});
+
 function syncButtons(){
   var hasMain=!!mainBuffer;
   var hasRec=!!recBuffer;
@@ -2232,6 +2717,11 @@ function syncButtons(){
   setDis("mixerPlayBtn",!hasMixAudible);
   setDis("mixerExportBtn",!hasMixAudible);
   setDis("mixerUseBtn",!hasMixAudible);
+
+  setDis("reportAnalyzeBtn",!(reportBuffer||hasMain));
+  setDis("reportUseMainBtn",!hasMain);
+  setDis("reportCopyBtn",!reportText);
+  setDis("reportDownloadBtn",!reportText);
 
   setDis("karaStartBtn",!(hasMain&&hasLyrics));
   setDis("karaPrevBtn",!hasLyrics);
